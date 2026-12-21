@@ -120,6 +120,7 @@ function defaultAction(category: WhatsNewCategory): string {
 
 function areaFor(subject: string): string {
   const s = subject.toLowerCase();
+  if (s.includes('fund management') || s.includes('fund-management')) return 'Fund Management';
   if (s.includes('reconcil')) return 'Partner reconciliation';
   if (s.includes('security') || s.includes('rbac') || s.includes('doa') || s.includes('profile')) return 'Access & DOA';
   if (s.includes('batch') || s.includes('anniversary') || s.includes('clawback')) return 'Batch processing';
@@ -286,6 +287,13 @@ export function removeProposedPullRequest(feed: AutoWhatsNewFeed, number: number
 
 /** Historical, hand-written release notes. New releases are filed automatically from PRs. */
 export const WHATS_NEW_SEED: ReadonlyArray<WhatsNewEntry> = [
+  {
+    id: 'WN-0015', at: '2026-12-21', title: 'Dedicated Fund Management operations, dashboards and reports', category: 'feature',
+    source: 'Fund Management module · 2026-12-21', area: 'Fund Management', risk: 'medium',
+    why: 'Fund operators needed one controlled workspace for fund setup, instrument prices, NAV publication, ownership look-through and auditable reporting without losing the existing NAV ledger or customer servicing boundaries.',
+    what: 'Added a role-gated Fund Management tab and API over the same NavEngine: fund creation and descriptive updates, lifecycle status and audit history, market prices, valuation revisions, exact instrument look-through, portfolio dashboards, performance and period-filtered CSV/JSON reports with content fingerprints. Economic terms are locked after valuation history exists; customer instruction allocation and charge management remain separate.',
+    whatYouNeedToDo: 'Open Fund Management with a fund-investment or fund-configuration role. Use the dashboard and reports to review valuations, then publish prices or NAV corrections through the operator forms. Do not treat this in-memory demo registry as durable or cross-process atomic storage.',
+  },
   {
     id: 'WN-0014', at: '2026-10-27', title: 'Access & DOA and Role access matrix tabs restricted to Administration only', category: 'security',
     source: 'RBAC governance tightening · 2026-10-27', area: 'Access & DOA', risk: 'medium',

@@ -24,9 +24,9 @@ if (existsSync(routesServerPath)) {
   const require = createRequire(import.meta.url);
   const { createRuntimeState, dispatchApiRoute } = require(routesServerPath);
   const beforeRefresh = JSON.stringify({ ...record, capturedAt: '' });
-  const state = createRuntimeState(1);
   const freshPaths = [
     '/world',
+    '/fund-management',
     '/distribution/config',
     '/reconciliation',
     '/roundup',
@@ -67,6 +67,7 @@ if (existsSync(routesServerPath)) {
   }
   globalThis.Date = DeterministicDate;
   try {
+    const state = createRuntimeState(1);
     for (const p of freshPaths) {
       const res = await dispatchApiRoute(state, 'GET', p, new URLSearchParams(), {});
       const serialized = JSON.parse(
@@ -97,7 +98,12 @@ const m = html.match(/src="(\/assets\/[^"]+\.js)"/);
 if (!m) throw new Error('no bundle found in dist/index.html');
 const bundlePath = resolve(ROOT, 'dist', m[1].replace(/^\//, ''));
 const bundle = readFileSync(bundlePath, 'utf8');
-const bundleSafe = bundle.replace(/<\/script/gi, '<\\/script');
+// Vite can turn the PDF writer's `\\n` escapes into literal newlines inside a template literal.
+// Escape only the two intentional PDF xref spaces so the generated HTML has no trailing whitespace
+// without changing the bytes produced by renderPdf().
+const bundleSafe = bundle.replace(/<\/script/gi, '<\\/script')
+  .replaceAll('0000000000 65535 f \n', '0000000000 65535 f\\x20\n')
+  .replaceAll('00000 n \n', '00000 n\\x20\n');
 // Vite extracts imported CSS. The offline file must carry it, not refer to a server-only /assets URL.
 const cssPaths = [...html.matchAll(/href="(\/assets\/[^"]+\.css)"/g)].map((match) => match[1]);
 const cssSafe = cssPaths.map((path) => readFileSync(resolve(ROOT, 'dist', path.replace(/^\//, '')), 'utf8'))
@@ -113,6 +119,28 @@ const shim = `
   var RESPONSES = ${JSON.stringify(record.responses)};
   var CAPTURED_AT = ${JSON.stringify(record.capturedAt)};
   var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  var recordedWorldResponse = RESPONSES['GET /api/world'];
+  var recordedWorld = recordedWorldResponse && (recordedWorldResponse.body || recordedWorldResponse);
+  var activeRoleId = recordedWorld && recordedWorld.security ? (recordedWorld.security.activeRoleId || recordedWorld.security.activeProfileId || 'administration') : 'administration';
+
+  function canReadFundManagement(role) {
+    return role === 'admin' || role === 'administration' || role === 'fund-investment-officer' || role === 'fund-investment-manager' || role === 'fund-configuration';
+  }
+  function canConfigureFundManagement(role) {
+    return role === 'admin' || role === 'administration' || role === 'fund-investment-manager' || role === 'fund-configuration';
+  }
+  function worldForRole(world, role) {
+    if (!world) return world;
+    return Object.assign({}, world, {
+      security: Object.assign({}, world.security, { activeRoleId: role, activeProfileId: role }),
+      fundManagement: canReadFundManagement(role) ? world.fundManagement : null,
+    });
+  }
+  function fundManagementAllowed(path, role) {
+    if (path === '/api/fund-management' || path === '/api/fund-management/look-through' || path === '/api/fund-management/reports') return canReadFundManagement(role);
+    if (path === '/api/fund-management/funds/create' || path === '/api/fund-management/funds/update' || path === '/api/fund-management/funds/status') return canConfigureFundManagement(role);
+    return canReadFundManagement(role);
+  }
 
   function reply(body, status) {
     return Promise.resolve({
@@ -132,16 +160,21 @@ const shim = `
     try { path = new URL(url, window.location.href).pathname; } catch (e) { /* keep as-is */ }
 
     if (path.indexOf('/api') !== 0) return realFetch ? realFetch(input, init) : reply({}, 404);
+    if (path.indexOf('/api/fund-management') === 0 && !fundManagementAllowed(path, activeRoleId)) {
+      return reply({ error: 'Fund Management access is not available to the selected role' }, 403);
+    }
+    if (path === '/api/world' && recordedWorld) {
+      return reply(worldForRole(recordedWorld, activeRoleId), 200);
+    }
 
+    var sent = (init && init.body) || (input && input.body) || null;
     if (method === 'POST' && path === '/api/security/session' && RESPONSES['GET /api/world']) {
       try {
         var reqObj = JSON.parse(String(sent || '{}'));
-        var worldBase = RESPONSES['GET /api/world'].body || RESPONSES['GET /api/world'];
-        var picked = (worldBase.security && worldBase.security.profiles || []).find(function (p) { return p.id === reqObj.profileId; })
-          || (worldBase.security && worldBase.security.profiles || [])[0];
-        var nextWorld = Object.assign({}, worldBase, {
-          security: Object.assign({}, worldBase.security, { activeProfileId: picked ? picked.id : 'administration' }),
-        });
+        var picked = (recordedWorld.security && (recordedWorld.security.roles || recordedWorld.security.profiles) || []).find(function (p) { return p.id === reqObj.profileId; })
+          || (recordedWorld.security && (recordedWorld.security.roles || recordedWorld.security.profiles) || [])[0];
+        activeRoleId = picked ? picked.id : 'administration';
+        var nextWorld = worldForRole(recordedWorld, activeRoleId);
         RESPONSES['GET /api/world'] = { status: 200, body: nextWorld };
         return reply({ profile: picked, security: nextWorld.security, world: nextWorld }, 200);
       } catch (_e) { /* fall through */ }
@@ -152,7 +185,6 @@ const shim = `
       for (var i = 0; i < text.length; i += 1) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
       return ('0000000' + h.toString(16)).slice(-8);
     }
-    var sent = (init && init.body) || (input && input.body) || null;
     var bare = method + ' ' + path;
     var key = sent === null ? bare : bare + ' ' + bodyHash(String(sent));
     if (!Object.prototype.hasOwnProperty.call(RESPONSES, key)) key = bare;
@@ -184,8 +216,8 @@ const shim = `
     ].join(';');
     var stamp = new Date(CAPTURED_AT).toUTCString();
     bar.innerHTML =
-      '<strong style="color:#6ff0b0">Live In-Browser ERP Runtime</strong>' +
-      '<span>Full Insurance ERP engine running statefully in your browser (customers, proposals, policy conversion, premiums, alterations, claims, reinsurance, NAV injection, master settings, funds accounting, super funds, data warehouse &amp; PII masking, batch processing, what&rsquo;s new &amp; application theme) — built ' + stamp + '.</span>';
+      '<strong style="color:#6ff0b0">Offline demo replay</strong>' +
+      '<span>Recorded API responses with the explicit browser-local, in-memory demo runtime — built ' + stamp + '. Changes are local to this page and discarded on reload; use npm start for server state.</span>';
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.style.paddingTop = '38px';
   });

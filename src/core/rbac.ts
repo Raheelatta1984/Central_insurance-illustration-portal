@@ -387,6 +387,14 @@ export const SECURITY_SURFACE_CATALOGUE: readonly TabCatalogueEntry[] = Object.f
     ],
   },
   {
+    tabId: 'fund-management',
+    label: 'Fund Management',
+    sections: [
+      { id: 'fund-dashboard', label: 'Fund Dashboard, NAV History & Lifecycle Audit', subSections: [{ id: 'fund-overview', label: 'Portfolio Dashboard & Ownership Look-Through' }, { id: 'fund-revisions', label: 'NAV Revisions, Reconciliation & Performance' }] },
+      { id: 'fund-operations', label: 'Fund Setup, Instruments, Prices & Reports', subSections: [{ id: 'fund-lifecycle', label: 'Fund Creation & Lifecycle Controls' }, { id: 'fund-reports', label: 'CSV/JSON Reports & Audit Exports' }] },
+    ],
+  },
+  {
     tabId: 'funds-accounting',
     label: 'Funds accounting',
     sections: [
@@ -1106,7 +1114,7 @@ const PROFILE_SEEDS: readonly ProfileSeedSpec[] = [
     doaLimitAed: '250,000.00',
     doaActions: ['fund-nav-signoff', 'master-config-change'],
     piiAccess: 'masked',
-    fullTabs: ['funds', 'super-funds', 'funds-accounting'],
+    fullTabs: ['fund-management', 'funds', 'super-funds', 'funds-accounting'],
     readTabs: ['overview', 'master', 'takaful', 'policyholder'],
     aiConfidencePct: 97,
     aiRationale: 'Focused control over Funds, Super Funds and Fund Accounting rules while escalating live fee or valuation sign-offs >250k AED to Fund Investment Manager.',
@@ -1194,7 +1202,7 @@ const PROFILE_SEEDS: readonly ProfileSeedSpec[] = [
     doaLimitAed: '500,000.00',
     doaActions: ['fund-nav-signoff'],
     piiAccess: 'masked',
-    fullTabs: ['funds', 'super-funds', 'decisions'],
+    fullTabs: ['fund-management', 'funds', 'super-funds', 'decisions'],
     readTabs: ['overview', 'policyholder', 'funds-accounting', 'takaful'],
     aiConfidencePct: 97,
     aiRationale: 'Operational NAV valuation, look-through pricing and Super investment runs up to 500k AED; escalates seed/rebalance sign-off to Fund Investment Manager.',
@@ -1215,7 +1223,7 @@ const PROFILE_SEEDS: readonly ProfileSeedSpec[] = [
     doaLimitAed: '10,000,000.00',
     doaActions: ['fund-nav-signoff', 'accounting-voucher', 'master-config-change'],
     piiAccess: 'masked',
-    fullTabs: ['overview', 'funds', 'super-funds', 'funds-accounting', 'takaful', 'decisions'],
+    fullTabs: ['fund-management', 'overview', 'funds', 'super-funds', 'funds-accounting', 'takaful', 'decisions'],
     readTabs: ['policyholder', 'warehouse', 'ledger', 'group'],
     aiConfidencePct: 99,
     aiRationale: 'Full investment governance across Unit-Linked, Takaful PIF and Superannuation portfolios with 10M AED DOA authority.',

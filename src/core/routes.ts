@@ -80,6 +80,16 @@ import {
   type UpdateStandingAllocationsInput,
 } from './unitlinked-statement.js';
 import { withDemoFinancialTransaction } from './demo-transaction.js';
+import {
+  FUND_MANAGEMENT_STATUSES,
+  FUND_REPORT_KINDS,
+  type FundSetupInput,
+  type FundUpdateInput,
+  type InstrumentInput,
+  type MarketPriceInput,
+  type PublishValuationInput,
+  type FundReportInput,
+} from './fund-management.js';
 
 export interface RuntimeState {
   world: World;
@@ -231,9 +241,32 @@ function portalActor(p: PortalPrincipal, payload: Record<string, unknown>): stri
   return p.demo ? String(payload['by'] ?? p.name).trim() || 'demo-operator' : p.name;
 }
 
+function fundManagementPrincipal(state: RuntimeState, payload: Record<string, unknown>): PortalPrincipal {
+  const principal = portalPrincipal(payload);
+  // Demo role selection is a simulation of the role gate. Use the selected role for this module;
+  // authenticated deployments always use the server-stamped principal instead.
+  return principal.demo
+    ? { ...principal, demo: false, roles: [state.world.rbac.activeRoleId()] }
+    : principal;
+}
+
+function worldSnapshotFor(state: RuntimeState, payload: Record<string, unknown>) {
+  return worldSnapshot(state.world, {
+    includeFundManagement: isInternal(fundManagementPrincipal(state, payload), [...FUND_MANAGEMENT_READ_ROLES]),
+  });
+}
+
 const UNIT_LINKED_SERVICING_ROLES = [
   'supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer',
   'endorsement-supervisor', 'fund-investment-officer', 'fund-investment-manager', 'fund-configuration',
+] as const;
+
+const FUND_MANAGEMENT_READ_ROLES = [
+  'fund-investment-officer', 'fund-investment-manager', 'fund-configuration',
+] as const;
+const FUND_MANAGEMENT_OPERATE_ROLES = FUND_MANAGEMENT_READ_ROLES;
+const FUND_MANAGEMENT_CONFIGURE_ROLES = [
+  'fund-investment-manager', 'fund-configuration',
 ] as const;
 
 function assertUnitLinkedPolicyAccess(state: RuntimeState, payload: Record<string, unknown>, policyId: string): void {
@@ -383,7 +416,7 @@ function distributionInput(payload: Record<string, unknown>): DistributionConfig
   };
 }
 
-const DEMO_FINANCIAL_MUTATIONS = new Set(['/policies/create', '/policies/convert', '/policies/premium', '/policies/alter/financial', '/roundup/settings', '/roundup/card', '/roundup/purchase', '/roundup/sweep', '/journey/submit', '/unit-linked/pay', '/unit-linked/allocations', '/unit-linked/switch', '/unit-linked/charges', '/unit-linked/nav-cycle', '/unit-linked/deduct', '/unit-linked/settle', '/funds/valuation']);
+const DEMO_FINANCIAL_MUTATIONS = new Set(['/policies/create', '/policies/convert', '/policies/premium', '/policies/alter/financial', '/roundup/settings', '/roundup/card', '/roundup/purchase', '/roundup/sweep', '/journey/submit', '/unit-linked/pay', '/unit-linked/allocations', '/unit-linked/switch', '/unit-linked/charges', '/unit-linked/nav-cycle', '/unit-linked/deduct', '/unit-linked/settle', '/funds/valuation', '/fund-management/funds/create', '/fund-management/funds/update', '/fund-management/funds/status', '/fund-management/instruments', '/fund-management/prices', '/fund-management/valuations']);
 
 function reqFundAllocations(payload: Record<string, unknown>, key = 'allocations'): Array<{ fundId: string; weightBps: number }> {
   const value = payload[key];
@@ -400,6 +433,126 @@ function optionalFiniteNumber(payload: Record<string, unknown>, key: string): nu
   const value = Number(payload[key]);
   if (!Number.isFinite(value)) throw new RequestValidationError(`${key} must be a finite number`);
   return value;
+}
+
+function optionalFundObject(payload: Record<string, unknown>, key: string): Record<string, unknown> | undefined {
+  const value = payload[key];
+  if (value === undefined || value === null || value === '') return undefined;
+  assertPayloadObject(value);
+  return value;
+}
+
+function fundCompositionInput(payload: Record<string, unknown>, key = 'composition'): Array<{ instrumentId: string; weightBps: number }> {
+  const value = payload[key];
+  if (!Array.isArray(value) || value.length === 0) throw new RequestValidationError(`${key} must be a non-empty array of instruments`);
+  return value.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new RequestValidationError(`${key} rows must be objects`);
+    const row = item as Record<string, unknown>;
+    return { instrumentId: reqString(row, 'instrumentId'), weightBps: reqInt(row, 'weightBps', { min: 0, max: 10_000 }) };
+  });
+}
+
+function fundWeekendInput(payload: Record<string, unknown>, key = 'weekend'): number[] {
+  const value = payload[key];
+  if (!Array.isArray(value)) throw new RequestValidationError(`${key} must be an array of weekday numbers`);
+  return value.map((item) => reqInt({ [key]: item }, key, { min: 0, max: 6 }));
+}
+
+function openingValuationInput(value: Record<string, unknown>): { valuationDate: string; grossAssets: string; liabilities?: string; unitsInIssue: string; source: string } {
+  return {
+    valuationDate: reqString(value, 'valuationDate'),
+    grossAssets: reqString(value, 'grossAssets'),
+    ...(value['liabilities'] !== undefined && value['liabilities'] !== null && value['liabilities'] !== '' ? { liabilities: reqString(value, 'liabilities') } : {}),
+    unitsInIssue: reqString(value, 'unitsInIssue'),
+    source: reqString(value, 'source'),
+  };
+}
+
+function fundSetupInput(payload: Record<string, unknown>): FundSetupInput {
+  const opening = optionalFundObject(payload, 'openingValuation');
+  return {
+    id: reqString(payload, 'id'), name: reqString(payload, 'name'), composition: fundCompositionInput(payload),
+    ...(optString(payload, 'currency') !== undefined ? { currency: optString(payload, 'currency')! } : {}),
+    ...(payload['pricingBasis'] !== undefined ? { pricingBasis: reqEnum(payload, 'pricingBasis', ['single', 'bid-offer'] as const) } : {}),
+    ...(optString(payload, 'cutoff') !== undefined ? { cutoff: optString(payload, 'cutoff')! } : {}),
+    ...(payload['utcOffsetMinutes'] !== undefined ? { utcOffsetMinutes: reqInt(payload, 'utcOffsetMinutes', { min: -840, max: 840 }) } : {}),
+    ...(payload['weekend'] !== undefined ? { weekend: fundWeekendInput(payload) } : {}),
+    ...(payload['holidays'] !== undefined ? { holidays: reqStringArray(payload, 'holidays') } : {}),
+    ...(payload['fmcBpsAnnual'] !== undefined ? { fmcBpsAnnual: reqInt(payload, 'fmcBpsAnnual', { min: 0, max: 10_000 }) } : {}),
+    ...(optString(payload, 'benchmark') !== undefined ? { benchmark: optString(payload, 'benchmark')! } : {}),
+    ...(optBool(payload, 'shariahScreened') !== undefined ? { shariahScreened: optBool(payload, 'shariahScreened')! } : {}),
+    ...(opening ? { openingValuation: openingValuationInput(opening) } : {}),
+  };
+}
+
+function fundUpdateInput(payload: Record<string, unknown>): FundUpdateInput {
+  return {
+    id: reqString(payload, 'id'),
+    ...(optString(payload, 'name') !== undefined ? { name: optString(payload, 'name')! } : {}),
+    ...(optString(payload, 'currency') !== undefined ? { currency: optString(payload, 'currency')! } : {}),
+    ...(payload['pricingBasis'] !== undefined ? { pricingBasis: reqEnum(payload, 'pricingBasis', ['single', 'bid-offer'] as const) } : {}),
+    ...(optString(payload, 'cutoff') !== undefined ? { cutoff: optString(payload, 'cutoff')! } : {}),
+    ...(payload['utcOffsetMinutes'] !== undefined ? { utcOffsetMinutes: reqInt(payload, 'utcOffsetMinutes', { min: -840, max: 840 }) } : {}),
+    ...(payload['weekend'] !== undefined ? { weekend: fundWeekendInput(payload) } : {}),
+    ...(payload['holidays'] !== undefined ? { holidays: reqStringArray(payload, 'holidays') } : {}),
+    ...(payload['fmcBpsAnnual'] !== undefined ? { fmcBpsAnnual: reqInt(payload, 'fmcBpsAnnual', { min: 0, max: 10_000 }) } : {}),
+    ...(optString(payload, 'benchmark') !== undefined ? { benchmark: optString(payload, 'benchmark')! } : {}),
+    ...(optBool(payload, 'shariahScreened') !== undefined ? { shariahScreened: optBool(payload, 'shariahScreened')! } : {}),
+    ...(payload['composition'] !== undefined ? { composition: fundCompositionInput(payload) } : {}),
+  };
+}
+
+function fundInstrumentInput(payload: Record<string, unknown>): InstrumentInput {
+  return {
+    id: reqString(payload, 'id'), name: reqString(payload, 'name'),
+    ...(optString(payload, 'assetClass') !== undefined ? { assetClass: optString(payload, 'assetClass')! } : {}),
+    ...(optString(payload, 'isin') !== undefined ? { isin: optString(payload, 'isin')! } : {}),
+    shariahScreened: optBool(payload, 'shariahScreened') ?? false,
+  };
+}
+
+function fundMarketPriceInput(payload: Record<string, unknown>): MarketPriceInput {
+  const price = optionalFiniteNumber(payload, 'price');
+  if (price === undefined) throw new RequestValidationError('price is required and must be a finite number');
+  return {
+    instrumentId: reqString(payload, 'instrumentId'), asOf: reqString(payload, 'asOf'), price,
+    currency: reqString(payload, 'currency'),
+  };
+}
+
+function publishFundValuationInput(payload: Record<string, unknown>): PublishValuationInput {
+  return {
+    fundId: reqString(payload, 'fundId'),
+    ...openingValuationInput(payload),
+    ...(optString(payload, 'revisionOf') !== undefined ? { revisionOf: optString(payload, 'revisionOf')! } : {}),
+  };
+}
+
+function fundReportInput(payload: Record<string, unknown>): FundReportInput {
+  return {
+    kind: reqEnum(payload, 'kind', FUND_REPORT_KINDS),
+    format: reqEnum(payload, 'format', ['csv', 'json'] as const, 'csv'),
+    ...(optString(payload, 'fundId') !== undefined ? { fundId: optString(payload, 'fundId')! } : {}),
+    ...(optString(payload, 'from') !== undefined ? { from: optString(payload, 'from')! } : {}),
+    ...(optString(payload, 'to') !== undefined ? { to: optString(payload, 'to')! } : {}),
+    asOf: reqString(payload, 'asOf'),
+  };
+}
+
+function fundManagementContext(state: RuntimeState, payload: Record<string, unknown>): { at: string; by: string } {
+  return { at: state.now(), by: portalActor(portalPrincipal(payload), payload) };
+}
+
+function requireFundManagementRead(state: RuntimeState, payload: Record<string, unknown>): void {
+  requireInternal(fundManagementPrincipal(state, payload), [...FUND_MANAGEMENT_READ_ROLES]);
+}
+
+function requireFundManagementOperate(state: RuntimeState, payload: Record<string, unknown>): void {
+  requireInternal(fundManagementPrincipal(state, payload), [...FUND_MANAGEMENT_OPERATE_ROLES]);
+}
+
+function requireFundManagementConfigure(state: RuntimeState, payload: Record<string, unknown>): void {
+  requireInternal(fundManagementPrincipal(state, payload), [...FUND_MANAGEMENT_CONFIGURE_ROLES]);
 }
 
 function unitLinkedPaymentInput(payload: Record<string, unknown>): UnitLinkedPaymentInput {
@@ -507,7 +660,64 @@ async function dispatchApiRouteInner(
     }
 
     case 'GET /world':
-      return ok(worldSnapshot(state.world));
+      return ok(worldSnapshotFor(state, payload));
+
+    /* ---------------------- dedicated operator Fund Management module */
+    case 'GET /fund-management': {
+      requireFundManagementRead(state, payload);
+      const requested = searchParams.get('asOf')?.trim();
+      const asOf = requested || state.world.nav.listFunds().reduce((max, fund) => {
+        const date = state.world.nav.latestValuation(fund.id)?.valuationDate;
+        return date && date > max ? date : max;
+      }, state.world.asOf);
+      return ok(state.world.fundManagement.snapshot(asOf));
+    }
+
+    case 'POST /fund-management/funds/create': {
+      requireFundManagementConfigure(state, payload);
+      return ok(state.world.fundManagement.createFund(fundSetupInput(payload), fundManagementContext(state, payload)));
+    }
+
+    case 'POST /fund-management/funds/update': {
+      requireFundManagementConfigure(state, payload);
+      return ok(state.world.fundManagement.updateFund(fundUpdateInput(payload), fundManagementContext(state, payload)));
+    }
+
+    case 'POST /fund-management/funds/status': {
+      requireFundManagementConfigure(state, payload);
+      return ok(state.world.fundManagement.setFundStatus(
+        reqString(payload, 'fundId'),
+        reqEnum(payload, 'status', FUND_MANAGEMENT_STATUSES),
+        { ...fundManagementContext(state, payload), ...(optString(payload, 'reason') !== undefined ? { reason: optString(payload, 'reason')! } : {}) },
+      ));
+    }
+
+    case 'POST /fund-management/instruments': {
+      requireFundManagementOperate(state, payload);
+      return ok(state.world.fundManagement.defineInstrument(fundInstrumentInput(payload), fundManagementContext(state, payload)));
+    }
+
+    case 'POST /fund-management/prices': {
+      requireFundManagementOperate(state, payload);
+      return ok(state.world.fundManagement.recordMarketPrice(fundMarketPriceInput(payload), fundManagementContext(state, payload)));
+    }
+
+    case 'POST /fund-management/valuations': {
+      requireFundManagementOperate(state, payload);
+      return ok(state.world.fundManagement.publishValuation(publishFundValuationInput(payload), fundManagementContext(state, payload)));
+    }
+
+    case 'POST /fund-management/look-through': {
+      requireFundManagementRead(state, payload);
+      return ok(state.world.fundManagement.lookThrough(
+        reqString(payload, 'fundId'), reqString(payload, 'units'), reqString(payload, 'valuationDate'),
+      ));
+    }
+
+    case 'POST /fund-management/reports': {
+      requireFundManagementRead(state, payload);
+      return ok(state.world.fundManagement.report(fundReportInput(payload)));
+    }
 
     case 'GET /unit-linked/statements':
       return ok(visibleUnitLinkedStatements(state, payload));
@@ -4072,7 +4282,7 @@ async function dispatchApiRouteInner(
         role,
         profile: role,
         security: state.world.rbac.snapshot(),
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4127,7 +4337,7 @@ async function dispatchApiRouteInner(
         actorProfileId: String(payload['actorRoleId'] ?? payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
         by: String(payload['actorRoleId'] ?? payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
       });
-      return ok({ role: profile, profile, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ role: profile, profile, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     /* ---------- Role access matrix: explicit tree edit, DOA cap change, limit-increase request ---------- */
@@ -4139,7 +4349,7 @@ async function dispatchApiRouteInner(
         level: String(payload['level'] ?? 'inherit') as AccessLevel | 'inherit',
         actorProfileId: String(payload['actorRoleId'] ?? payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
       });
-      return ok({ role, profile: role, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ role, profile: role, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/role/doa': {
@@ -4153,7 +4363,7 @@ async function dispatchApiRouteInner(
           : {}),
         actorProfileId: String(payload['actorRoleId'] ?? payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
       });
-      return ok({ role, profile: role, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ role, profile: role, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/doa/limit-request': {
@@ -4172,7 +4382,7 @@ async function dispatchApiRouteInner(
         requestedLimitLabel: result.requestedLimitLabel,
         notificationsSent: result.notificationsSent,
         security: state.world.rbac.snapshot(),
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4199,7 +4409,7 @@ async function dispatchApiRouteInner(
           sodWarnings: recommendation.sodWarnings.length,
         },
       });
-      return ok({ recommendation, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ recommendation, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/ai/apply': {
@@ -4221,7 +4431,7 @@ async function dispatchApiRouteInner(
         },
       });
       state.world.ai.approve(action.id, actor);
-      return ok({ ...applied, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ ...applied, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/mapping': {
@@ -4246,7 +4456,7 @@ async function dispatchApiRouteInner(
         note: String(payload['note'] ?? ''),
         by: String(payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
       });
-      return ok({ mapping, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ mapping, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/mapping/delete': {
@@ -4254,7 +4464,7 @@ async function dispatchApiRouteInner(
         String(payload['id'] ?? ''),
         String(payload['actor'] ?? payload['by'] ?? state.world.rbac.activeProfile().id),
       );
-      return ok({ security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /security/doa/evaluate': {
@@ -4292,7 +4502,7 @@ async function dispatchApiRouteInner(
         status: result.request.status,
         notificationsSent: result.notificationsSent,
         security: state.world.rbac.snapshot(),
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4315,7 +4525,7 @@ async function dispatchApiRouteInner(
         status: result.request.status,
         notificationsSent: result.notificationsSent,
         security: state.world.rbac.snapshot(),
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4324,7 +4534,7 @@ async function dispatchApiRouteInner(
         ...(payload['roleId'] || payload['profileId'] ? { profileId: String(payload['roleId'] ?? payload['profileId']) } : {}),
         ...(payload['notificationId'] ? { notificationId: String(payload['notificationId']) } : {}),
       });
-      return ok({ marked, security: state.world.rbac.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ marked, security: state.world.rbac.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'GET /master/age-calculation':
@@ -4350,7 +4560,7 @@ async function dispatchApiRouteInner(
       });
       return ok({
         ageCalculation,
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4389,7 +4599,7 @@ async function dispatchApiRouteInner(
       return ok({
         rule,
         dependentProducts: state.world.erp.dependentProducts.snapshot(),
-        world: worldSnapshot(state.world),
+        world: worldSnapshotFor(state, payload),
       });
     }
 
@@ -4418,7 +4628,7 @@ async function dispatchApiRouteInner(
         by: String(payload['by'] ?? payload['actor'] ?? state.world.rbac.activeProfile().id),
         at: state.now(),
       });
-      return ok({ created, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ created, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     /** Propose deterministic identity-only column mappings (never auto-confirmed; ignores financial headers). */
@@ -4438,7 +4648,7 @@ async function dispatchApiRouteInner(
         by: String(payload['by'] ?? payload['actor'] ?? state.world.rbac.activeProfile().id),
         at: state.now(),
       });
-      return ok({ mapping, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ mapping, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     /** Human confirmation of identity-only column assignments for a proposed mapping. */
@@ -4463,7 +4673,7 @@ async function dispatchApiRouteInner(
         by: String(payload['by'] ?? payload['actor'] ?? state.world.rbac.activeProfile().id),
         at: state.now(),
       });
-      return ok({ mapping, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ mapping, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     /** Execute a scoped, deterministic non-financial policy identity matching run. */
@@ -4502,7 +4712,7 @@ async function dispatchApiRouteInner(
         by: String(payload['by'] ?? payload['actor'] ?? state.world.rbac.activeProfile().id),
         at: state.now(),
       });
-      return ok({ run, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ run, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     /** Confirm or reject a tentative identity proposal on a reconciliation run with a mandatory audit note. */
@@ -4517,7 +4727,7 @@ async function dispatchApiRouteInner(
         by: String(payload['by'] ?? payload['actor'] ?? state.world.rbac.activeProfile().id),
         at: state.now(),
       });
-      return ok({ run, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshot(state.world) });
+      return ok({ run, reconciliation: state.world.reconciliation.snapshot(), world: worldSnapshotFor(state, payload) });
     }
 
     case 'POST /reset': {

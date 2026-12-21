@@ -92,6 +92,9 @@ await page.waitForSelector('nav button');
 await sleep(1200);
 
 await direct('GET', '/reinsurance/security');
+await direct('GET', '/fund-management');
+const fundManagementAsOf = grab.get('GET /api/fund-management')?.body?.asOf ?? '2026-10-05';
+await direct('POST', '/fund-management/reports', { kind: 'dashboard', format: 'json', asOf: fundManagementAsOf });
 await direct('GET', '/regulatory/uae-rules');
 await direct('GET', '/wording');
 await direct('GET', '/submissions');
@@ -117,6 +120,7 @@ const script = [
   ['Decision theatre', ['Price the switch', 'Price the withdrawal']],
   ['Cover control', ['Stop cover', 'Advance the clock one day', 'Start cover now', 'Advance the clock one day']],
   ['Funds & NAV', []],
+  ['Fund Management', []],
   ['Takaful', ['Actuary recommends', 'Shariah Committee approves', 'Board endorses', 'Approve']],
   ['Group finance', ['Run the consolidation']],
   ['Underwriting', ['Ask the AI agent to decide']],

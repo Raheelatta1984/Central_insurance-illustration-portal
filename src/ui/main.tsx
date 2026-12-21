@@ -44,6 +44,7 @@ import { DISTRIBUTION_CONFIG_TAB_IDS, type DistributionScopeKind } from '../core
 import { PartnerPortalApp } from './partner-portal';
 import { UnitLinkedStatementPanel } from './unitlinked-policy-views';
 import { RoundUpPanel } from './roundup-views';
+import { FundManagementPanel } from './fund-management-views';
 
 type Tab = ConsoleTab;
 
@@ -1159,6 +1160,7 @@ function App() {
       case 'decisions': return <Decisions data={data} />;
       case 'cover': return <Cover data={data} onReload={load} />;
       case 'funds': return <Funds data={data} onReload={load} />;
+      case 'fund-management': return <FundManagementPanel data={data} onReload={load} />;
       case 'funds-accounting': return <FundsAccountingPanel data={data} onReload={load} />;
       case 'super-funds': return <SuperFundsPanel data={data} onReload={load} />;
       case 'warehouse': return <WarehousePanel data={data} onReload={load} />;

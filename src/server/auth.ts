@@ -319,6 +319,20 @@ export function authorize(
     return null; // operation-specific authority and record scope are checked by the dispatcher
   }
   if (method === 'GET' || method === 'OPTIONS') return null;
+  if (path.startsWith('/fund-management/')) {
+    const configure = ['/fund-management/funds/create', '/fund-management/funds/update', '/fund-management/funds/status'].includes(path);
+    const operate = ['/fund-management/instruments', '/fund-management/prices', '/fund-management/valuations'].includes(path);
+    const readRoles = ['fund-investment-officer', 'fund-investment-manager', 'fund-configuration'];
+    if (configure && !has(principal, ['fund-investment-manager', 'fund-configuration'])) {
+      return 'fund setup and lifecycle changes require a fund investment or configuration manager';
+    }
+    if (operate && !has(principal, readRoles)) {
+      return 'fund prices and valuations require an authorised fund investment role';
+    }
+    if (!configure && !operate && !has(principal, readRoles)) {
+      return 'fund management reports require an authorised fund investment role';
+    }
+  }
   if (path !== '/roundup/preview' && path.startsWith('/roundup/') && !has(principal, ['supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer', 'endorsement-supervisor'])) {
     return 'unit-linked servicing requires an authorised servicing role';
   }
