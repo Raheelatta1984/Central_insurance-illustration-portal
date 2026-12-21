@@ -284,6 +284,10 @@ const CLAIMS_ROLES = [
   'head-of-claims', 'chief-claims-officer', 'ai-straight-through',
 ];
 
+const UNIT_LINKED_CUSTOMER_PATHS = new Set([
+  '/unit-linked/preview', '/unit-linked/pay', '/unit-linked/allocations', '/unit-linked/switch',
+]);
+
 function has(principal: Principal, roles: readonly string[]): boolean {
   return principal.roles.includes('admin') || principal.roles.includes('administration') || roles.some((r) => principal.roles.includes(r));
 }
@@ -315,8 +319,24 @@ export function authorize(
     return null; // operation-specific authority and record scope are checked by the dispatcher
   }
   if (method === 'GET' || method === 'OPTIONS') return null;
-  if (path !== '/roundup/preview' && (path.startsWith('/roundup/') || path.startsWith('/unit-linked/')) && !has(principal, ['supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer', 'endorsement-supervisor'])) {
+  if (path !== '/roundup/preview' && path.startsWith('/roundup/') && !has(principal, ['supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer', 'endorsement-supervisor'])) {
     return 'unit-linked servicing requires an authorised servicing role';
+  }
+  if (path === '/funds/valuation') {
+    return has(principal, ['supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer', 'endorsement-supervisor', 'fund-investment-officer', 'fund-investment-manager', 'fund-configuration'])
+      ? null
+      : 'NAV publication requires an authorised fund or servicing role';
+  }
+  if (path === '/unit-linked/charges') {
+    return has(principal, ['fund-investment-manager', 'fund-configuration'])
+      ? null
+      : 'ad-hoc charge configuration requires a fund investment or configuration manager';
+  }
+  if (path.startsWith('/unit-linked/')) {
+    const customerAction = UNIT_LINKED_CUSTOMER_PATHS.has(path) && principal.roles.includes('direct-customer');
+    if (!customerAction && !has(principal, ['supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer', 'endorsement-supervisor', 'fund-investment-officer', 'fund-investment-manager', 'fund-configuration'])) {
+      return 'unit-linked servicing requires an authorised servicing role or the policy owner';
+    }
   }
   if (path === '/reset' && !principal.roles.includes('admin') && !principal.roles.includes('administration')) {
     return 'resetting the world requires an admin principal';

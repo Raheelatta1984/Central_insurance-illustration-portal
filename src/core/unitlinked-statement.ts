@@ -18,12 +18,15 @@
 
 import { TOTAL_WEIGHT_BPS } from './allocation.js';
 import { resolveDealingPoint } from './fund.js';
+import { zonedParts } from './regional.js';
+import { runInMemoryFinancialTransaction } from './demo-transaction.js';
 import { requirePolicyChargeRules } from './policy-charge-rules.js';
 import type { World } from './demo.js';
 import type { ErpPolicy, PaymentFrequency } from './erp.js';
 import {
   add,
   allocate,
+  applyBps,
   formatAmount,
   money,
   parseAmount,
@@ -31,8 +34,8 @@ import {
   zero,
   type Money,
 } from './money.js';
-import { unitsFromDecimal, unitsToDecimal, priceToDecimal, valueOfUnits } from './units.js';
-import type { UnitTransaction } from './unitlinked.js';
+import { unitsForAmount, unitsFromDecimal, unitsToDecimal, priceToDecimal, valueOfUnits } from './units.js';
+import type { AdHocChargeRule, AdHocChargeRuleReference, InvestmentInstruction, UnitTransaction } from './unitlinked.js';
 
 export interface FundBpsWeight {
   readonly fundId: string;
@@ -131,6 +134,7 @@ export interface UnitLinkedStatementLine {
   readonly deductionCode: string | null;
   readonly deductionAmount: string;
   readonly deductionBasis: string | null;
+  readonly chargeRule: AdHocChargeRuleReference | null;
   readonly netCashAmount: string;
   readonly navPrice: string;
   readonly unitEffect: 'unit-conversion' | 'unit-deduction';
@@ -161,6 +165,67 @@ export interface FundStatementPosition {
   readonly closingValue: string;
 }
 
+export interface WeeklyFundProgress {
+  readonly fundId: string;
+  readonly fundName: string;
+  readonly currency: string;
+  readonly openingUnits: string;
+  readonly openingNav: string;
+  readonly openingNavDate: string;
+  readonly openingValue: string;
+  readonly closingUnits: string;
+  readonly closingNav: string;
+  readonly closingNavDate: string;
+  readonly closingValue: string;
+  /** Signed value of units bought/sold during this NAV cycle, before subsequent market movement. */
+  readonly transactionValueEffect: string;
+  /** Closing minus opening minus transaction value effects; cash flows are not called investment return. */
+  readonly navMovement: string;
+}
+
+export interface WeeklyInvestmentMovement {
+  /** Null until the pending leg has actually been allocated. */
+  readonly transactionId: string | null;
+  readonly instructionId?: string;
+  readonly legId?: string;
+  readonly instructionAt: string;
+  readonly valuationDate: string;
+  readonly movementLabel: string;
+  readonly fundId: string;
+  readonly fundName: string;
+  readonly grossAmount: string;
+  readonly chargeAmount: string;
+  readonly unitsDelta: string;
+  readonly status: 'allocated' | 'pending-next-nav';
+}
+
+export interface WeeklyInvestmentStatement {
+  readonly policyId: string;
+  readonly partyId: string;
+  readonly holderName: string;
+  readonly currency: string;
+  /** IANA timezone used for instruction dates and Monday–Sunday week boundaries. */
+  readonly timezone: string;
+  readonly weekStart: string;
+  readonly weekEnd: string;
+  readonly closingDate: string;
+  readonly status: 'complete' | 'week-to-date';
+  readonly openingValue: string;
+  readonly closingValue: string;
+  /** Gross customer receipts instructed during the week, before entry charges. */
+  readonly cashReceived: string;
+  /** Net customer cash paid for withdrawals/surrenders instructed during the week. */
+  readonly customerWithdrawals: string;
+  readonly entryCharges: string;
+  /** Signed unit value effects on NAV dealing dates inside this week. */
+  readonly transactionValueEffect: string;
+  readonly navMovement: string;
+  readonly funds: readonly WeeklyFundProgress[];
+  readonly movements: readonly WeeklyInvestmentMovement[];
+  /** Currently pending selected-fund legs, including cash instructed before this week. */
+  readonly pendingInvestments: readonly WeeklyInvestmentMovement[];
+}
+
 export interface ScheduledCadencePreview {
   readonly activeFrequency: PaymentFrequency;
   readonly annualisedPremium: string;
@@ -171,6 +236,39 @@ export interface ScheduledCadencePreview {
     readonly instalmentAmount: string;
     readonly isCurrent: boolean;
   }>;
+}
+
+export interface InvestmentInstructionView {
+  readonly id: string;
+  readonly policyId: string;
+  readonly partyId: string;
+  readonly productId: string;
+  readonly channelCode: string | null;
+  readonly instructionAt: string;
+  readonly createdAt: string;
+  readonly by: string;
+  readonly paymentMethod: string;
+  readonly note: string;
+  readonly grossAmount: string;
+  readonly chargeBps: number;
+  readonly chargeRule: AdHocChargeRuleReference | null;
+  readonly status: 'pending-next-nav' | 'partially-allocated' | 'allocated';
+  readonly legs: ReadonlyArray<{
+    readonly legId: string;
+    readonly fundId: string;
+    readonly fundName: string;
+    readonly grossAmount: string;
+    readonly chargeBps: number;
+    readonly charge: string;
+    readonly netAmount: string;
+    readonly valuationDate: string;
+    readonly dealingExplanation: string;
+    readonly status: 'pending-next-nav' | 'allocated';
+    readonly transactionId: string | null;
+    readonly receiptId: string | null;
+  }>;
+  readonly transactionIds: readonly string[];
+  readonly receiptIds: readonly string[];
 }
 
 export interface UnitLinkedPolicyStatement {
@@ -241,6 +339,10 @@ export interface UnitLinkedPolicyStatement {
   readonly recommendedFunds: ReadonlyArray<{ fundId: string; fundName: string; weightPct: string }> | null;
   /** Valuation-day balances. These are not investment returns; cash flows affect them. */
   readonly fundHistory: ReadonlyArray<{ date: string; daysSinceCommencement: number; funds: ReadonlyArray<{ fundId: string; value: string | null; units: string }> }>;
+  /** Recent Monday–Sunday statements; the current row is explicitly week-to-date. */
+  readonly weeklyProgress: readonly WeeklyInvestmentStatement[];
+  /** Customer/policy instruction history, including instructions awaiting a NAV cycle. */
+  readonly investmentInstructions: readonly InvestmentInstructionView[];
   readonly processFlow: readonly ProcessFlowStep[];
   readonly lines: readonly UnitLinkedStatementLine[];
 }
@@ -394,6 +496,41 @@ function classifyTransaction(txn: UnitTransaction): {
 
 /* ========================================================= STATEMENT BUILDER */
 
+function investmentInstructionView(w: World, instruction: InvestmentInstruction): InvestmentInstructionView {
+  return {
+    id: instruction.id,
+    policyId: instruction.policyId,
+    partyId: instruction.partyId,
+    productId: instruction.productId,
+    channelCode: instruction.channelCode ?? null,
+    instructionAt: instruction.instructionAt,
+    createdAt: instruction.createdAt,
+    by: instruction.by,
+    paymentMethod: instruction.paymentMethod,
+    note: instruction.note,
+    grossAmount: formatAmount(instruction.grossAmount),
+    chargeBps: instruction.chargeBps,
+    chargeRule: instruction.chargeRule ?? null,
+    status: instruction.status,
+    legs: instruction.legs.map((leg) => ({
+      legId: leg.legId,
+      fundId: leg.fundId,
+      fundName: w.nav.fund(leg.fundId).name,
+      grossAmount: formatAmount(leg.grossAmount),
+      chargeBps: leg.chargeBps,
+      charge: formatAmount(leg.charge),
+      netAmount: formatAmount(leg.netAmount),
+      valuationDate: leg.dealingPoint.valuationDate,
+      dealingExplanation: leg.dealingPoint.explanation,
+      status: leg.status,
+      transactionId: leg.transactionId,
+      receiptId: leg.receiptId,
+    })),
+    transactionIds: [...instruction.transactionIds],
+    receiptIds: [...instruction.receiptIds],
+  };
+}
+
 export function buildUnitLinkedStatement(w: World, policyId: string): UnitLinkedPolicyStatement {
   const policy = assertUnitLinkedPolicy(w, policyId);
   const ccy = policy.currency;
@@ -539,6 +676,7 @@ export function buildUnitLinkedStatement(w: World, policyId: string): UnitLinked
       deductionCode: primaryCharge ? primaryCharge.code : null,
       deductionAmount: formatAmount(chargeAmt),
       deductionBasis: primaryCharge ? primaryCharge.basis : null,
+      chargeRule: txn.chargeRule ?? null,
       netCashAmount: formatAmount(netCash),
       navPrice: `${priceToDecimal(txn.pricePerUnit)} ${txn.pricePerUnit.currency}`,
       unitEffect: txn.units >= 0n ? 'unit-conversion' : 'unit-deduction',
@@ -609,7 +747,7 @@ export function buildUnitLinkedStatement(w: World, policyId: string): UnitLinked
     date,
     daysSinceCommencement: Math.floor((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${policy.commencement}T00:00:00Z`)) / 86_400_000),
     funds: selectedFunds.map((fund) => {
-      const units = txns.filter((txn) => txn.fundId === fund.fundId && txn.instructionAt.slice(0, 10) <= date)
+      const units = txns.filter((txn) => txn.fundId === fund.fundId && txn.dealingPoint.valuationDate <= date)
         .reduce((sum, txn) => sum + txn.units, 0n);
       const valuations = w.nav.valuationHistory(fund.fundId).filter((entry) => entry.valuationDate <= date);
       const latestDate = valuations.reduce((latest, entry) => entry.valuationDate > latest ? entry.valuationDate : latest, '');
@@ -801,6 +939,8 @@ export function buildUnitLinkedStatement(w: World, policyId: string): UnitLinked
     funds,
     recommendedFunds,
     fundHistory,
+    weeklyProgress: listWeeklyUnitLinkedStatements(w, policy.policyId, 8),
+    investmentInstructions: w.unitLinked.listInvestmentInstructions(policy.policyId).map((instruction) => investmentInstructionView(w, instruction)),
     processFlow,
     lines,
   };
@@ -808,6 +948,203 @@ export function buildUnitLinkedStatement(w: World, policyId: string): UnitLinked
 
 export function listUnitLinkedStatements(w: World): UnitLinkedPolicyStatement[] {
   return w.erp.listUnitLinkedPolicies().map((p) => buildUnitLinkedStatement(w, p.policyId));
+}
+
+/* ========================================================= WEEKLY CUSTOMER PROGRESS */
+
+function shiftCalendarDate(day: string, days: number): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+    throw new UnitLinkedStatementError(`${day} is not an ISO calendar date`);
+  }
+  const date = new Date(`${day}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
+    throw new UnitLinkedStatementError(`${day} is not a real ISO calendar date`);
+  }
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Monday–Sunday calendar weeks in the policy operator's timezone; no UTC week fork. */
+function mondayOf(day: string): string {
+  const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+  return shiftCalendarDate(day, weekday === 0 ? -6 : 1 - weekday);
+}
+
+function instructionDate(at: string, timezone: string): string {
+  try {
+    const parts = zonedParts(at, timezone);
+    return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
+  } catch (error) {
+    throw new UnitLinkedStatementError(`Cannot resolve instruction timestamp ${at} in ${timezone}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+function latestValuationOnOrBefore(w: World, fundId: string, date: string) {
+  return w.nav.valuationHistory(fundId).filter((valuation) => valuation.valuationDate <= date).at(-1);
+}
+
+function unitsAtValuationDate(w: World, policyId: string, fundId: string, date: string): bigint {
+  return w.unitLinked.transactions(policyId)
+    .filter((txn) => txn.fundId === fundId && txn.dealingPoint.valuationDate <= date)
+    .reduce((units, txn) => units + txn.units, 0n);
+}
+
+export function buildWeeklyUnitLinkedStatement(
+  w: World,
+  policyId: string,
+  requestedWeekStart?: string,
+): WeeklyInvestmentStatement {
+  const policy = assertUnitLinkedPolicy(w, policyId);
+  const timezone = w.erp.regionalSnapshot().timezone;
+  // Fail early rather than producing a statement with silently inconsistent week boundaries.
+  zonedParts(`${w.asOf}T12:00:00Z`, timezone);
+  const weekStart = mondayOf(requestedWeekStart ?? w.asOf);
+  if (weekStart > mondayOf(w.asOf)) {
+    throw new UnitLinkedStatementError(`Cannot build a weekly statement for future week ${weekStart}`);
+  }
+  const weekEnd = shiftCalendarDate(weekStart, 6);
+  const openingDate = shiftCalendarDate(weekStart, -1);
+  const closingDate = weekEnd < w.asOf ? weekEnd : w.asOf;
+  const status = w.asOf > weekEnd ? 'complete' as const : 'week-to-date' as const;
+  const txns = w.unitLinked.transactions(policy.policyId);
+  const relevantFundIds = [...new Set<string>([
+    ...(policy.targetWeights ?? []).map((target) => target.fundId),
+    ...w.unitLinked.unitsHeld(policy.policyId).map((holding) => holding.fundId),
+    ...txns.map((txn) => txn.fundId),
+  ])].sort();
+
+  const rows = relevantFundIds.map((fundId) => {
+    const fund = w.nav.fund(fundId);
+    if (fund.currency !== policy.currency) {
+      throw new UnitLinkedStatementError(`Fund ${fundId} currency ${fund.currency} does not match policy currency ${policy.currency}`);
+    }
+    const openingUnits = unitsAtValuationDate(w, policy.policyId, fundId, openingDate);
+    const closingUnits = unitsAtValuationDate(w, policy.policyId, fundId, closingDate);
+    const openingValuation = latestValuationOnOrBefore(w, fundId, openingDate);
+    const closingValuation = latestValuationOnOrBefore(w, fundId, closingDate);
+    if ((openingUnits > 0n && !openingValuation) || (closingUnits > 0n && !closingValuation)) {
+      throw new UnitLinkedStatementError(`No published NAV is available to value ${fundId} in the week starting ${weekStart}`);
+    }
+    const openingValue = openingValuation ? valueOfUnits(openingUnits, openingValuation.pricePerUnit) : zero(policy.currency);
+    const closingValue = closingValuation ? valueOfUnits(closingUnits, closingValuation.pricePerUnit) : zero(policy.currency);
+    const transactionValueEffect = txns
+      .filter((txn) => txn.fundId === fundId && txn.dealingPoint.valuationDate > openingDate && txn.dealingPoint.valuationDate <= closingDate)
+      .reduce((effect, txn) => txn.units >= 0n ? add(effect, txn.value) : sub(effect, txn.value), zero(policy.currency));
+    const navMovement = sub(sub(closingValue, openingValue), transactionValueEffect);
+    return {
+      fundId, fundName: fund.name, currency: fund.currency,
+      openingUnits, closingUnits, openingValue, closingValue, transactionValueEffect, navMovement,
+      openingNav: openingValuation ? priceToDecimal(openingValuation.pricePerUnit) : '—',
+      openingNavDate: openingValuation?.valuationDate ?? openingDate,
+      closingNav: closingValuation ? priceToDecimal(closingValuation.pricePerUnit) : '—',
+      closingNavDate: closingValuation?.valuationDate ?? closingDate,
+    };
+  });
+
+  const sum = (select: (row: (typeof rows)[number]) => Money): Money => rows
+    .reduce((total, row) => add(total, select(row)), zero(policy.currency));
+  const openingValue = sum((row) => row.openingValue);
+  const closingValue = sum((row) => row.closingValue);
+  const transactionValueEffect = sum((row) => row.transactionValueEffect);
+  const navMovement = sum((row) => row.navMovement);
+
+  let cashReceived = zero(policy.currency);
+  let customerWithdrawals = zero(policy.currency);
+  let entryCharges = zero(policy.currency);
+  const movements: WeeklyInvestmentMovement[] = [];
+  for (const txn of txns) {
+    const instructedOn = instructionDate(txn.instructionAt, timezone);
+    if (instructedOn < weekStart || instructedOn > closingDate) continue;
+    const charge = txn.charges.reduce((total, line) => add(total, line.amount), zero(policy.currency));
+    if (txn.type === 'allocation' || txn.type === 'topup') {
+      const gross = txn.grossAmount ?? add(txn.value, charge);
+      cashReceived = add(cashReceived, gross);
+      entryCharges = add(entryCharges, charge);
+    } else if (txn.type === 'withdrawal' || txn.type === 'surrender') {
+      customerWithdrawals = add(customerWithdrawals, sub(txn.value, charge));
+    }
+    const gross = txn.type === 'allocation' || txn.type === 'topup'
+      ? txn.grossAmount ?? add(txn.value, charge)
+      : txn.value;
+    movements.push({
+      transactionId: txn.id,
+      instructionAt: txn.instructionAt,
+      valuationDate: txn.dealingPoint.valuationDate,
+      movementLabel: classifyTransaction(txn).movementLabel,
+      fundId: txn.fundId,
+      fundName: w.nav.fund(txn.fundId).name,
+      grossAmount: formatAmount(gross),
+      chargeAmount: formatAmount(charge),
+      unitsDelta: txn.units >= 0n ? `+${unitsToDecimal(txn.units)}` : unitsToDecimal(txn.units),
+      status: txn.dealingPoint.valuationDate > closingDate ? 'pending-next-nav' : 'allocated',
+    });
+  }
+  movements.sort((a, b) => Date.parse(a.instructionAt) - Date.parse(b.instructionAt));
+  const pendingInvestments = worldPendingInvestmentMovements(w, policy.policyId, closingDate);
+
+  return {
+    policyId: policy.policyId,
+    partyId: policy.partyId,
+    holderName: policy.holderName,
+    currency: policy.currency,
+    timezone,
+    weekStart, weekEnd, closingDate, status,
+    openingValue: formatAmount(openingValue),
+    closingValue: formatAmount(closingValue),
+    cashReceived: formatAmount(cashReceived),
+    customerWithdrawals: formatAmount(customerWithdrawals),
+    entryCharges: formatAmount(entryCharges),
+    transactionValueEffect: formatAmount(transactionValueEffect),
+    navMovement: formatAmount(navMovement),
+    funds: rows.map((row) => ({
+      fundId: row.fundId,
+      fundName: row.fundName,
+      currency: row.currency,
+      openingUnits: unitsToDecimal(row.openingUnits),
+      openingNav: row.openingNav,
+      openingNavDate: row.openingNavDate,
+      openingValue: formatAmount(row.openingValue),
+      closingUnits: unitsToDecimal(row.closingUnits),
+      closingNav: row.closingNav,
+      closingNavDate: row.closingNavDate,
+      closingValue: formatAmount(row.closingValue),
+      transactionValueEffect: formatAmount(row.transactionValueEffect),
+      navMovement: formatAmount(row.navMovement),
+    })),
+    movements,
+    pendingInvestments,
+  };
+}
+
+/** Pending instructions are reported separately; their units must not enter closing value. */
+function worldPendingInvestmentMovements(w: World, policyId: string, closingDate: string): WeeklyInvestmentMovement[] {
+  const timezone = w.erp.regionalSnapshot().timezone;
+  return w.unitLinked.listInvestmentInstructions(policyId)
+    .filter((instruction) => instructionDate(instruction.instructionAt, timezone) <= closingDate)
+    .flatMap((instruction) => instruction.legs.filter((leg) => leg.status === 'pending-next-nav').map((leg) => ({
+      transactionId: null,
+      instructionId: instruction.id,
+      legId: leg.legId,
+      instructionAt: instruction.instructionAt,
+      valuationDate: leg.dealingPoint.valuationDate,
+      movementLabel: 'Pending ad-hoc investment',
+      fundId: leg.fundId,
+      fundName: w.nav.fund(leg.fundId).name,
+      grossAmount: formatAmount(leg.grossAmount),
+      chargeAmount: formatAmount(leg.charge),
+      unitsDelta: '0.000000',
+      status: leg.status,
+    })));
+}
+
+/** Latest first, including the current week-to-date and enough completed weeks for trend review. */
+export function listWeeklyUnitLinkedStatements(w: World, policyId: string, weeks = 8): WeeklyInvestmentStatement[] {
+  assertUnitLinkedPolicy(w, policyId);
+  const count = Math.max(1, Math.min(52, Math.round(Number(weeks)) || 8));
+  const currentMonday = mondayOf(w.asOf);
+  return Array.from({ length: count }, (_, index) =>
+    buildWeeklyUnitLinkedStatement(w, policyId, shiftCalendarDate(currentMonday, -7 * index)),
+  );
 }
 
 /* ========================================================= SERVICING ACTIONS */
@@ -821,20 +1158,53 @@ export interface UnitLinkedPaymentInput {
   readonly allocations?: ReadonlyArray<{ fundId: string; weightBps: number }>;
   readonly saveAsStandingAllocations?: boolean;
   readonly paymentMethod?: string;
+  /** Required for customer-channel ad-hoc pricing; legacy internal calls may omit it. */
+  readonly channelCode?: string;
+  /** Capture an ad-hoc instruction and wait for its resolved NAV instead of posting units now.
+   * Defaults to true for ad-hoc customer instructions; scheduled premiums retain their existing
+   * dealing behavior. Internal historical seed callers can explicitly opt out. */
+  readonly deferToNextNav?: boolean;
   readonly chargeBpsOverride?: number;
   readonly at?: string;
   readonly by?: string;
   readonly note?: string;
 }
 
-export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPaymentInput) {
+type InvestmentLeg = ReturnType<typeof splitMoneyByWeights>[number];
+
+interface PreparedInvestmentPayment {
+  readonly policy: ErpPolicy;
+  readonly at: string;
+  readonly by: string;
+  readonly gross: Money;
+  readonly normalized: FundBpsWeight[];
+  readonly legs: InvestmentLeg[];
+  readonly chargeBps: number;
+  readonly chargeRule: AdHocChargeRule | null;
+  readonly pricedLegs: Array<{
+    readonly leg: InvestmentLeg;
+    readonly dealingPoint: ReturnType<typeof resolveDealingPoint>;
+    readonly price: ReturnType<World['nav']['priceAt']>;
+    readonly priceIsEstimate: boolean;
+    readonly charge: Money;
+    readonly net: Money;
+    readonly units: bigint;
+    readonly value: Money;
+  }>;
+}
+
+function chargeRuleReference(rule: AdHocChargeRule): AdHocChargeRuleReference {
+  return { ruleId: rule.id, version: rule.version, productId: rule.productId, channelCode: rule.channelCode };
+}
+
+/** Prepare and price every leg before any policy setting, receipt, journal or unit changes. */
+function prepareUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPaymentInput): PreparedInvestmentPayment {
   const policy = assertUnitLinkedPolicy(w, input.policyId);
   if (policy.status === 'cancelled' || policy.status === 'surrendered') {
     throw new UnitLinkedStatementError(`Policy ${policy.policyId} is ${policy.status} and cannot accept investments`);
   }
   const at = input.at ?? `${w.asOf}T10:30:00+04:00`;
   const by = input.by ?? 'policy-servicing';
-
   let gross: Money;
   if (input.amount !== undefined && String(input.amount).trim() !== '') {
     gross = parseAmount(String(input.amount).trim(), policy.currency);
@@ -844,31 +1214,107 @@ export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPa
   } else {
     throw new UnitLinkedStatementError('Amount is required for ad-hoc investment payments');
   }
-  if (gross.minor <= 0n) {
-    throw new UnitLinkedStatementError('Payment amount must be greater than zero');
-  }
+  if (gross.minor <= 0n) throw new UnitLinkedStatementError('Payment amount must be greater than zero');
 
   const rawWeights = input.allocations && input.allocations.length > 0
     ? input.allocations
     : (policy.targetWeights && policy.targetWeights.length > 0
       ? policy.targetWeights
       : [{ fundId: w.nav.listFunds()[0]?.id ?? 'FBAL', weightBps: 10_000 }]);
-
   const normalized = normalizeWeights(w, policy.currency, rawWeights);
-  const legs = splitMoneyByWeights(gross, normalized).filter((l) => l.amount.minor > 0n);
-  if (legs.length === 0) {
-    throw new UnitLinkedStatementError('Payment amount is too small to split across selected funds');
+  const legs = splitMoneyByWeights(gross, normalized).filter((leg) => leg.amount.minor > 0n);
+  if (legs.length === 0) throw new UnitLinkedStatementError('Payment amount is too small to split across selected funds');
+
+  let chargeRule: AdHocChargeRule | null = null;
+  let chargeBps: number;
+  if (input.paymentKind === 'ad-hoc-topup' && input.channelCode) {
+    const timezone = w.erp.regionalSnapshot().timezone;
+    chargeRule = w.unitLinked.resolveAdHocCharge({
+      productId: policy.productId,
+      channelCode: input.channelCode,
+      effectiveDate: instructionDate(at, timezone),
+    });
+    if (input.chargeBpsOverride !== undefined && input.chargeBpsOverride !== chargeRule.chargeBps) {
+      throw new UnitLinkedStatementError('A customer ad-hoc investment cannot override the filed product/channel charge');
+    }
+    chargeBps = chargeRule.chargeBps;
+  } else {
+    chargeBps = input.chargeBpsOverride ?? (input.paymentKind === 'scheduled-premium'
+      ? w.unitLinked.chargeSchedule().allocationChargeBps
+      : w.unitLinked.chargeSchedule().topupChargeBps);
+  }
+  if (!Number.isInteger(chargeBps) || chargeBps < 0 || chargeBps > 10_000) {
+    throw new UnitLinkedStatementError('Charge rate must be a whole number of basis points from 0 to 10,000');
   }
 
-  // Resolve every dealing price before changing policy settings or posting the first leg.
-  // This prevents a missing NAV on a later fund from leaving an earlier leg posted. It is
-  // not a substitute for durable atomicity or idempotency when any later posting fails.
-  for (const leg of legs) {
+  const deferToNextNav = input.paymentKind === 'ad-hoc-topup' && input.deferToNextNav !== false;
+  const pricedLegs = legs.map((leg) => {
     const fund = w.nav.fund(leg.fundId);
     const dealingPoint = resolveDealingPoint(fund.dealingRule, at, fund.calendar);
-    w.nav.priceAt(leg.fundId, dealingPoint.valuationDate);
-  }
+    let price: ReturnType<World['nav']['priceAt']>;
+    let priceIsEstimate = false;
+    try {
+      price = w.nav.priceAt(leg.fundId, dealingPoint.valuationDate);
+    } catch (error) {
+      const latest = w.nav.latestValuation(leg.fundId);
+      // A future cycle has no knowable NAV yet. A preview may use the latest published NAV only
+      // as an estimate; an actually missing current NAV remains a hard error (and is tested).
+      if (!deferToNextNav || !latest || dealingPoint.valuationDate <= latest.valuationDate) throw error;
+      price = latest.pricePerUnit;
+      priceIsEstimate = true;
+    }
+    const charge = applyBps(leg.amount, chargeBps);
+    const net = sub(leg.amount, charge);
+    const units = unitsForAmount(net, price);
+    return { leg, dealingPoint, price, priceIsEstimate, charge, net, units, value: valueOfUnits(units, price) };
+  });
+  return { policy, at, by, gross, normalized, legs, chargeBps, chargeRule, pricedLegs };
+}
 
+export function previewUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPaymentInput) {
+  const prepared = prepareUnitLinkedInvestmentPayment(w, input);
+  const totalCharge = prepared.pricedLegs.reduce((total, leg) => add(total, leg.charge), zero(prepared.policy.currency));
+  const totalNetInvested = prepared.pricedLegs.reduce((total, leg) => add(total, leg.value), zero(prepared.policy.currency));
+  return {
+    policyId: prepared.policy.policyId,
+    paymentKind: input.paymentKind,
+    instructionAt: prepared.at,
+    grossAmount: formatAmount(prepared.gross),
+    totalCharge: formatAmount(totalCharge),
+    totalNetInvested: formatAmount(totalNetInvested),
+    chargeBps: prepared.chargeBps,
+    chargeRule: prepared.chargeRule ? chargeRuleReference(prepared.chargeRule) : null,
+    allocationStatus: input.paymentKind === 'ad-hoc-topup' && input.deferToNextNav !== false ? 'pending-next-nav' as const : 'allocated' as const,
+    wouldSaveStandingAllocations: Boolean(input.saveAsStandingAllocations),
+    allocations: prepared.pricedLegs.map(({ leg, dealingPoint, price, priceIsEstimate, charge, net, units, value }) => ({
+      fundId: leg.fundId,
+      fundName: w.nav.fund(leg.fundId).name,
+      weightBps: leg.bps,
+      weightPct: `${(leg.bps / 100).toFixed(2)}%`,
+      grossAmount: formatAmount(leg.amount),
+      charge: formatAmount(charge),
+      netCash: formatAmount(net),
+      netInvested: formatAmount(value),
+      unitsConverted: unitsToDecimal(units),
+      estimatedUnitsConverted: priceIsEstimate ? unitsToDecimal(units) : null,
+      navPrice: `${priceToDecimal(price)} ${price.currency}`,
+      navPriceEstimated: priceIsEstimate,
+      status: input.paymentKind === 'ad-hoc-topup' && input.deferToNextNav !== false ? 'pending-next-nav' as const : 'allocated' as const,
+      valuationDate: dealingPoint.valuationDate,
+      sameDay: dealingPoint.sameDay,
+      dealingExplanation: dealingPoint.explanation,
+    })),
+  };
+}
+
+export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPaymentInput) {
+  const prepared = prepareUnitLinkedInvestmentPayment(w, input);
+  const { policy, at, by, gross, normalized, legs, chargeBps, chargeRule } = prepared;
+  const deferred = input.paymentKind === 'ad-hoc-topup' && input.deferToNextNav !== false;
+  // Every NAV and charge was resolved by the preparation step before these mutations began.
+  // Deferred capture happens before optional policy settings so a failed capture cannot leave
+  // a frequency or standing-allocation change behind.
+  const applyPolicySettings = () => {
   if (input.billingFrequency && input.updatePolicyFrequency) {
     const beforeFreq = policy.paymentFrequency;
     if (beforeFreq !== input.billingFrequency) {
@@ -912,6 +1358,61 @@ export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPa
     });
   }
 
+  };
+  if (!deferred) applyPolicySettings();
+
+  if (deferred) {
+    const instruction = w.unitLinked.queueAdHocInvestment({
+      policyId: policy.policyId,
+      partyId: policy.partyId,
+      ...(input.channelCode ? { channelCode: input.channelCode } : {}),
+      instructionAt: at,
+      by,
+      paymentMethod: input.paymentMethod ?? 'bank-transfer',
+      note: input.note ?? 'Customer ad-hoc investment instruction',
+      chargeBps,
+      ...(chargeRule ? {
+        chargeRule: chargeRuleReference(chargeRule),
+        chargeEffectiveDate: instructionDate(at, w.erp.regionalSnapshot().timezone),
+      } : {}),
+      legs: legs.map((leg) => ({ fundId: leg.fundId, amount: leg.amount })),
+    });
+    applyPolicySettings();
+    return {
+      policyId: policy.policyId,
+      paymentKind: input.paymentKind,
+      status: 'pending-next-nav' as const,
+      instructionId: instruction.id,
+      grossAmount: formatAmount(gross),
+      chargeBps,
+      chargeRule: chargeRule ? chargeRuleReference(chargeRule) : null,
+      receiptIds: [],
+      allocations: instruction.legs.map((leg) => {
+        const priced = prepared.pricedLegs.find((item) => item.leg.fundId === leg.fundId)!;
+        return {
+          transactionId: null,
+          instructionId: instruction.id,
+          legId: leg.legId,
+          fundId: leg.fundId,
+          unitsConverted: null,
+          estimatedUnitsConverted: unitsToDecimal(priced.units),
+          navPrice: `${priceToDecimal(priced.price)} ${priced.price.currency}`,
+          navPriceEstimated: priced.priceIsEstimate,
+          valuationDate: leg.dealingPoint.valuationDate,
+          sameDay: leg.dealingPoint.sameDay,
+          dealingExplanation: leg.dealingPoint.explanation,
+          status: 'pending-next-nav' as const,
+          chargeRule: leg.chargeRule ?? null,
+          feeDeducted: formatAmount(leg.charge),
+          netInvested: formatAmount(priced.value),
+          netInvestedEstimated: priced.priceIsEstimate,
+          journalIds: [],
+        };
+      }),
+      statement: buildUnitLinkedStatement(w, policy.policyId),
+    };
+  }
+
   const createdTxns: UnitTransaction[] = [];
   const receiptIds: string[] = [];
 
@@ -923,7 +1424,7 @@ export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPa
         premium: leg.amount,
         fundId: leg.fundId,
         instructionAt: at,
-        ...(input.chargeBpsOverride !== undefined ? { allocationChargeBps: input.chargeBpsOverride } : {}),
+        allocationChargeBps: chargeBps,
       })
       : w.unitLinked.payTopUp({
         policyId: policy.policyId,
@@ -931,7 +1432,9 @@ export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPa
         fundId: leg.fundId,
         instructionAt: at,
         channel: 'ad-hoc-topup',
-        ...(input.chargeBpsOverride !== undefined ? { topupChargeBps: input.chargeBpsOverride } : {}),
+        ...(input.channelCode ? { channelCode: input.channelCode } : {}),
+        topupChargeBps: chargeBps,
+        ...(chargeRule ? { chargeRule: chargeRuleReference(chargeRule) } : {}),
         ...(input.note ? { notePrefix: input.note } : {}),
       });
     createdTxns.push(txn);
@@ -962,18 +1465,135 @@ export function executeUnitLinkedInvestmentPayment(w: World, input: UnitLinkedPa
     policyId: policy.policyId,
     paymentKind: input.paymentKind,
     grossAmount: formatAmount(gross),
+    chargeBps,
+    chargeRule: chargeRule ? chargeRuleReference(chargeRule) : null,
     receiptIds,
     allocations: createdTxns.map((t) => ({
       transactionId: t.id,
       fundId: t.fundId,
+      status: 'allocated' as const,
+      channelCode: t.channelCode ?? null,
       unitsConverted: unitsToDecimal(t.units),
       navPrice: `${priceToDecimal(t.pricePerUnit)} ${t.pricePerUnit.currency}`,
+      valuationDate: t.dealingPoint.valuationDate,
+      sameDay: t.dealingPoint.sameDay,
+      dealingExplanation: t.dealingPoint.explanation,
+      chargeRule: t.chargeRule ?? null,
       feeDeducted: formatAmount(t.charges[0]?.amount ?? zero(policy.currency)),
       netInvested: formatAmount(t.value),
       journalIds: t.journalIds,
     })),
     statement: buildUnitLinkedStatement(w, policy.policyId),
   };
+}
+
+/**
+ * Process customer instructions whose resolved dealing date is the published NAV cycle.
+ * No allocation is inferred from a preview estimate, and a missing fund NAV leaves the whole
+ * due group pending so a multi-fund instruction is never half-posted because of a missing price.
+ */
+export function processUnitLinkedInvestmentNavCycle(
+  w: World,
+  input: { valuationDate: string; at?: string; by?: string },
+): {
+  readonly valuationDate: string;
+  readonly processed: ReadonlyArray<{
+    readonly instructionId: string;
+    readonly legId: string;
+    readonly transactionId: string;
+    readonly receiptId: string;
+    readonly fundId: string;
+    readonly unitsConverted: string;
+    readonly navPrice: string;
+  }>;
+  readonly pending: ReadonlyArray<{
+    readonly instructionId: string;
+    readonly legId: string;
+    readonly fundId: string;
+    readonly valuationDate: string;
+    readonly reason: 'nav-not-published' | 'awaiting-other-fund-nav';
+  }>;
+} {
+  const valuationDate = input.valuationDate?.trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valuationDate)) throw new UnitLinkedStatementError('valuationDate must be an ISO calendar date');
+  const parsed = new Date(`${valuationDate}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== valuationDate) {
+    throw new UnitLinkedStatementError('valuationDate must be a real ISO calendar date');
+  }
+  const processedAt = input.at ?? `${valuationDate}T12:00:00Z`;
+  if (Number.isNaN(Date.parse(processedAt))) throw new UnitLinkedStatementError('NAV processing timestamp is invalid');
+  return runInMemoryFinancialTransaction(w, () => {
+  const processed: Array<{
+    instructionId: string; legId: string; transactionId: string; receiptId: string; fundId: string; unitsConverted: string; navPrice: string;
+  }> = [];
+  const pending: Array<{
+    instructionId: string; legId: string; fundId: string; valuationDate: string; reason: 'nav-not-published' | 'awaiting-other-fund-nav';
+  }> = [];
+
+  for (const instruction of w.unitLinked.listInvestmentInstructions()) {
+    const cycleLegs = instruction.legs.filter((leg) => leg.dealingPoint.valuationDate === valuationDate);
+    const due = cycleLegs.filter((leg) => leg.status === 'pending-next-nav');
+    const recovery = cycleLegs.filter((leg) => leg.status === 'allocated'
+      && (!leg.receiptId || !instruction.receiptIds.includes(leg.receiptId)));
+    if (due.length === 0 && recovery.length === 0) continue;
+    const missing = due.filter((leg) => {
+      try { w.nav.priceAt(leg.fundId, valuationDate); return false; } catch { return true; }
+    });
+    if (missing.length > 0) {
+      for (const leg of due) {
+        pending.push({
+          instructionId: instruction.id,
+          legId: leg.legId,
+          fundId: leg.fundId,
+          valuationDate,
+          reason: missing.some((item) => item.legId === leg.legId) ? 'nav-not-published' : 'awaiting-other-fund-nav',
+        });
+      }
+      continue;
+    }
+    const policy = assertUnitLinkedPolicy(w, instruction.policyId);
+    for (const leg of cycleLegs) {
+      // A leg whose receipt is already linked needs no work. Allocated legs without a linked
+      // receipt are repaired below without calling payTopUp a second time.
+      if (leg.status === 'allocated' && leg.receiptId && instruction.receiptIds.includes(leg.receiptId)) continue;
+      const txn = leg.status === 'allocated'
+        ? w.unitLinked.transactions().find((item) => item.id === leg.transactionId)
+        : w.unitLinked.allocateInvestmentLeg(instruction.id, leg.legId, processedAt);
+      if (!txn) throw new UnitLinkedStatementError(`allocated investment leg ${leg.legId} has no transaction`);
+      // The receipt lookup makes the operation idempotent even if the previous attempt wrote the
+      // receipt but failed before linking it. No second units or premium credit is posted.
+      const receipt = w.erp.investmentReceipt(instruction.id, leg.legId) ?? w.erp.recordReceiptRecord({
+        policyId: policy.policyId,
+        partyId: policy.partyId,
+        customerName: policy.holderName,
+        category: policy.category,
+        amount: leg.grossAmount,
+        fundId: leg.fundId,
+        unitsAllocated: unitsToDecimal(txn.units),
+        pricePerUnit: priceToDecimal(txn.pricePerUnit),
+        feeDeducted: txn.charges[0]?.amount ?? zero(policy.currency),
+        at: processedAt,
+        by: input.by ?? 'nav-cycle',
+        paymentMethod: instruction.paymentMethod,
+        journalIds: txn.journalIds,
+        note: `${instruction.note} — allocated at ${valuationDate} NAV`,
+        instructionId: instruction.id,
+        legId: leg.legId,
+      });
+      w.unitLinked.linkInvestmentReceipt(instruction.id, leg.legId, receipt.id);
+      processed.push({
+        instructionId: instruction.id,
+        legId: leg.legId,
+        transactionId: txn.id,
+        receiptId: receipt.id,
+        fundId: leg.fundId,
+        unitsConverted: unitsToDecimal(txn.units),
+        navPrice: `${priceToDecimal(txn.pricePerUnit)} ${txn.pricePerUnit.currency}`,
+      });
+    }
+  }
+  return { valuationDate, processed, pending };
+  });
 }
 
 export interface UpdateStandingAllocationsInput {
