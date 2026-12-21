@@ -65,8 +65,9 @@ export interface Valuation {
 export class FundError extends Error {}
 
 export function isBusinessDay(day: string, cal: BusinessCalendar): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new FundError(`bad date ${day}`);
   const d = new Date(`${day}T00:00:00Z`);
-  if (Number.isNaN(d.getTime())) throw new FundError(`bad date ${day}`);
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== day) throw new FundError(`bad date ${day}`);
   return !cal.weekend.includes(d.getUTCDay()) && !cal.holidays.includes(day);
 }
 

@@ -250,8 +250,15 @@ export function buildWorld(): World {
   });
 
   const unitLinked = new UnitLinkedEngine(nav, ledger, convChart, DEFAULT_CHARGES);
+  // Synthetic demo configuration only: the direct-portal rule starts at the engine's existing
+  // top-up rate, so seeding does not introduce a new commercial or actuarial assumption.
+  unitLinked.configureAdHocCharge({
+    productId: 'PROD-UL-GLOBAL', channelCode: 'DIRECT-PORTAL',
+    chargeBps: DEFAULT_CHARGES.topupChargeBps, effectiveFrom: '2026-09-01',
+    at: '2026-09-01T00:00:00+04:00', by: 'seed',
+  });
   const meta: PolicyMeta = {
-    policyId: 'UL-000123', entityId: conventionalEntity, productId: 'PROD-UL-GLOBAL', currency,
+    policyId: 'UL-000123', partyId: 'PTY-0001', entityId: conventionalEntity, productId: 'PROD-UL-GLOBAL', currency,
     commencement: '2026-09-29', sumAssured: money(250000_00, currency),
     autoRebalanceMonths: 6,
     targetWeights: [{ fundId: 'FGLOBAL', weightBps: 7000 }, { fundId: 'FBAL', weightBps: 3000 }],
@@ -819,6 +826,10 @@ export function buildWorld(): World {
     policyId: 'UL-000123',
     paymentKind: 'ad-hoc-topup',
     amount: '1500.00',
+    channelCode: 'DIRECT-PORTAL',
+    // This seed represents an allocation already processed at the 2026-10-05 NAV. New customer
+    // instructions use the pending-next-NAV path by default.
+    deferToNextNav: false,
     at: '2026-10-05T11:15:00+04:00',
     by: 'customer-portal',
     paymentMethod: 'instant-bank-transfer',

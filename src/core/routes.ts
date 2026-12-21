@@ -66,7 +66,19 @@ import { dataPlaneReport, mintIds } from './dataplane.js';
 import { PartnerAccessError, PartnerPortalError, SERVICE_KINDS } from './partner-portal.js';
 import type { PartnerScope, PartnerReviewer } from './partner-portal.js';
 import type { IdentityField } from './reconciliation/column-mapping.js';
-import { listUnitLinkedStatements } from './unitlinked-statement.js';
+import {
+  buildUnitLinkedStatement,
+  buildWeeklyUnitLinkedStatement,
+  executeUnitLinkedInvestmentPayment,
+  executeUnitLinkedSwitch,
+  listWeeklyUnitLinkedStatements,
+  previewUnitLinkedInvestmentPayment,
+  processUnitLinkedInvestmentNavCycle,
+  updateUnitLinkedAllocations,
+  type UnitLinkedPaymentInput,
+  type UnitLinkedSwitchInput,
+  type UpdateStandingAllocationsInput,
+} from './unitlinked-statement.js';
 import { withDemoFinancialTransaction } from './demo-transaction.js';
 
 export interface RuntimeState {
@@ -218,6 +230,70 @@ function requireInternal(p: PortalPrincipal, roles: readonly string[]): void {
 function portalActor(p: PortalPrincipal, payload: Record<string, unknown>): string {
   return p.demo ? String(payload['by'] ?? p.name).trim() || 'demo-operator' : p.name;
 }
+
+const UNIT_LINKED_SERVICING_ROLES = [
+  'supervisor', 'retention-officer', 'retention-manager', 'endorsement-officer',
+  'endorsement-supervisor', 'fund-investment-officer', 'fund-investment-manager', 'fund-configuration',
+] as const;
+
+function assertUnitLinkedPolicyAccess(state: RuntimeState, payload: Record<string, unknown>, policyId: string): void {
+  const principal = portalPrincipal(payload);
+  if (principal.demo || isInternal(principal, [...UNIT_LINKED_SERVICING_ROLES])) return;
+  const policy = state.world.erp.getPolicy(policyId);
+  // A direct customer token names the golden party id. A body-supplied partyId is never accepted
+  // as proof of ownership; internal servicing roles remain subject to their existing role gate.
+  if (principal.roles.includes('direct-customer') && policy && principal.name === policy.partyId) return;
+  throw new PartnerAccessError('unit-linked policy access denied');
+}
+
+/**
+ * The HTTP boundary never lets an external caller choose the financial instruction time.
+ * Internal/demo callers retain explicit timestamps for seeded scenarios and reproducible drills.
+ */
+function unitLinkedRuntimeTimestamp(
+  state: RuntimeState,
+  payload: Record<string, unknown>,
+  key = 'at',
+): string {
+  const principal = portalPrincipal(payload);
+  const supplied = optString(payload, key);
+  return isInternal(principal, [...UNIT_LINKED_SERVICING_ROLES]) ? supplied ?? state.now() : state.now();
+}
+
+function unitLinkedPaymentRouteInput(state: RuntimeState, payload: Record<string, unknown>, input: UnitLinkedPaymentInput) {
+  const principal = portalPrincipal(payload);
+  if (input.deferToNextNav === false && !isInternal(principal, [...UNIT_LINKED_SERVICING_ROLES])) {
+    throw new RequestValidationError('customer ad-hoc investments must wait for the next NAV cycle');
+  }
+  return { ...input, at: unitLinkedRuntimeTimestamp(state, payload), by: portalActor(principal, payload) };
+}
+
+function assertUnitLinkedChargeScope(state: RuntimeState, productId: string, channelCode: string): void {
+  const product = state.world.erp.listProductMasters().find((item) => item.productId === productId);
+  if (!product || product.category !== 'unit-linked') {
+    throw new RequestValidationError('charge rules are available only for a registered unit-linked product');
+  }
+  const channel = state.world.erp.channels.listChannels().find((item) => item.code === channelCode);
+  if (!channel || !channel.enabled) throw new RequestValidationError('charge rules require an enabled registered channel');
+}
+
+function visibleUnitLinkedPolicies(state: RuntimeState, payload: Record<string, unknown>) {
+  const principal = portalPrincipal(payload);
+  const internal = principal.demo || isInternal(principal, [...UNIT_LINKED_SERVICING_ROLES]);
+  if (!internal && !principal.roles.includes('direct-customer')) {
+    throw new PartnerAccessError('unit-linked policy access denied');
+  }
+  // Filter before building any valuation or statement. A customer must not be able to make
+  // another customer's policy fail statement construction and thereby probe its existence.
+  return state.world.erp.listUnitLinkedPolicies()
+    .filter((policy) => internal || policy.partyId === principal.name);
+}
+
+function visibleUnitLinkedStatements(state: RuntimeState, payload: Record<string, unknown>) {
+  return visibleUnitLinkedPolicies(state, payload)
+    .map((policy) => buildUnitLinkedStatement(state.world, policy.policyId));
+}
+
 function portalScope(state: RuntimeState, payload: Record<string, unknown>, quote = false): PartnerScope {
   return state.world.partnerPortal.scope(state.world, {
     partnerId: reqString(payload, 'partnerId'),
@@ -307,7 +383,73 @@ function distributionInput(payload: Record<string, unknown>): DistributionConfig
   };
 }
 
-const DEMO_FINANCIAL_MUTATIONS = new Set(['/policies/create', '/policies/convert', '/policies/premium', '/policies/alter/financial', '/roundup/settings', '/roundup/card', '/roundup/purchase', '/roundup/sweep', '/journey/submit', '/unit-linked/pay', '/unit-linked/allocations', '/unit-linked/switch', '/unit-linked/deduct', '/unit-linked/settle']);
+const DEMO_FINANCIAL_MUTATIONS = new Set(['/policies/create', '/policies/convert', '/policies/premium', '/policies/alter/financial', '/roundup/settings', '/roundup/card', '/roundup/purchase', '/roundup/sweep', '/journey/submit', '/unit-linked/pay', '/unit-linked/allocations', '/unit-linked/switch', '/unit-linked/charges', '/unit-linked/nav-cycle', '/unit-linked/deduct', '/unit-linked/settle', '/funds/valuation']);
+
+function reqFundAllocations(payload: Record<string, unknown>, key = 'allocations'): Array<{ fundId: string; weightBps: number }> {
+  const value = payload[key];
+  if (!Array.isArray(value) || value.length === 0) throw new RequestValidationError(`${key} must be a non-empty array`);
+  return value.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new RequestValidationError(`${key} rows must be objects`);
+    const row = item as Record<string, unknown>;
+    return { fundId: reqString(row, 'fundId'), weightBps: reqInt(row, 'weightBps', { min: 0, max: 10_000 }) };
+  });
+}
+
+function optionalFiniteNumber(payload: Record<string, unknown>, key: string): number | undefined {
+  if (payload[key] === undefined || payload[key] === null || payload[key] === '') return undefined;
+  const value = Number(payload[key]);
+  if (!Number.isFinite(value)) throw new RequestValidationError(`${key} must be a finite number`);
+  return value;
+}
+
+function unitLinkedPaymentInput(payload: Record<string, unknown>): UnitLinkedPaymentInput {
+  const paymentKind = reqEnum(payload, 'paymentKind', ['scheduled-premium', 'ad-hoc-topup'] as const);
+  const channelCode = optString(payload, 'channelCode');
+  const amount = optString(payload, 'amount');
+  if (paymentKind === 'ad-hoc-topup' && !channelCode) throw new RequestValidationError('channelCode is required for an ad-hoc customer investment');
+  if (paymentKind === 'ad-hoc-topup' && !amount) throw new RequestValidationError('amount is required for an ad-hoc customer investment');
+  const billingFrequency = payload['billingFrequency'] === undefined ? undefined : reqEnum(payload, 'billingFrequency', ['monthly', 'quarterly', 'semi-annual', 'annual'] as const);
+  const deferToNextNav = payload['deferToNextNav'] === undefined ? undefined : reqBool(payload, 'deferToNextNav');
+  return {
+    policyId: reqString(payload, 'policyId'), paymentKind, ...(amount !== undefined ? { amount } : {}),
+    ...(channelCode !== undefined ? { channelCode } : {}),
+    ...(billingFrequency !== undefined ? { billingFrequency } : {}),
+    ...(payload['allocations'] !== undefined ? { allocations: reqFundAllocations(payload) } : {}),
+    ...(optBool(payload, 'saveAsStandingAllocations') !== undefined ? { saveAsStandingAllocations: optBool(payload, 'saveAsStandingAllocations') } : {}),
+    ...(optBool(payload, 'updatePolicyFrequency') !== undefined ? { updatePolicyFrequency: optBool(payload, 'updatePolicyFrequency') } : {}),
+    ...(optString(payload, 'paymentMethod') !== undefined ? { paymentMethod: optString(payload, 'paymentMethod') } : {}),
+    ...(optString(payload, 'note') !== undefined ? { note: optString(payload, 'note') } : {}),
+    ...(optString(payload, 'at') !== undefined ? { at: optString(payload, 'at') } : {}),
+    ...(deferToNextNav !== undefined ? { deferToNextNav } : {}),
+  };
+}
+
+function unitLinkedSwitchInput(payload: Record<string, unknown>): UnitLinkedSwitchInput {
+  const mode = reqEnum(payload, 'mode', ['percentage', 'amount', 'units'] as const);
+  return {
+    policyId: reqString(payload, 'policyId'), fromFundId: reqString(payload, 'fromFundId'), toFundId: reqString(payload, 'toFundId'), mode,
+    ...(optionalFiniteNumber(payload, 'percentage') !== undefined ? { percentage: optionalFiniteNumber(payload, 'percentage') } : {}),
+    ...(optString(payload, 'amount') !== undefined ? { amount: optString(payload, 'amount') } : {}),
+    ...(optString(payload, 'units') !== undefined ? { units: optString(payload, 'units') } : {}),
+    ...(optString(payload, 'at') !== undefined ? { at: optString(payload, 'at') } : {}),
+    ...(optString(payload, 'reason') !== undefined ? { reason: optString(payload, 'reason') } : {}),
+  };
+}
+
+function unitLinkedAllocationsInput(payload: Record<string, unknown>): UpdateStandingAllocationsInput {
+  const paymentFrequency = payload['paymentFrequency'] === undefined ? undefined : reqEnum(payload, 'paymentFrequency', ['monthly', 'quarterly', 'semi-annual', 'annual'] as const);
+  const autoRebalanceMonths = payload['autoRebalanceMonths'] === null ? null : payload['autoRebalanceMonths'] === undefined ? undefined : reqInt(payload, 'autoRebalanceMonths', { min: 0, max: 1200 });
+  return {
+    policyId: reqString(payload, 'policyId'), allocations: reqFundAllocations(payload),
+    ...(paymentFrequency !== undefined ? { paymentFrequency } : {}),
+    ...(optString(payload, 'annualPremium') !== undefined ? { annualPremium: optString(payload, 'annualPremium') } : {}),
+    ...(autoRebalanceMonths !== undefined ? { autoRebalanceMonths } : {}),
+    ...(optBool(payload, 'rebalanceExistingNow') !== undefined ? { rebalanceExistingNow: optBool(payload, 'rebalanceExistingNow') } : {}),
+    ...(optString(payload, 'at') !== undefined ? { at: optString(payload, 'at') } : {}),
+    ...(optString(payload, 'reason') !== undefined ? { reason: optString(payload, 'reason') } : {}),
+  };
+}
+
 /** Demo boundary: financial legs roll back together; this is not durable storage or provider tokenisation. */
 export async function dispatchApiRoute(state: RuntimeState, method: string, path: string, searchParams: URLSearchParams, payload: Record<string, unknown>, onReset?: () => void): Promise<ApiDispatchResult> {
   if (method === 'POST' && DEMO_FINANCIAL_MUTATIONS.has(path)) return withDemoFinancialTransaction(state.world, () => dispatchApiRouteInner(state, method, path, searchParams, payload, onReset));
@@ -368,13 +510,84 @@ async function dispatchApiRouteInner(
       return ok(worldSnapshot(state.world));
 
     case 'GET /unit-linked/statements':
-      return ok(listUnitLinkedStatements(state.world));
+      return ok(visibleUnitLinkedStatements(state, payload));
 
     case 'GET /unit-linked/statement': {
       const policyId = searchParams.get('policyId')?.trim();
       if (!policyId) return fail(400, { error: 'policyId is required' });
-      const statement = listUnitLinkedStatements(state.world).find((item) => item.policyId === policyId);
+      assertUnitLinkedPolicyAccess(state, payload, policyId);
+      const statement = visibleUnitLinkedStatements(state, payload).find((item) => item.policyId === policyId);
       return statement ? ok(statement) : fail(404, { error: 'Unit-linked policy not found' });
+    }
+
+    case 'GET /unit-linked/weekly-statement': {
+      const policyId = searchParams.get('policyId')?.trim();
+      if (!policyId) return fail(400, { error: 'policyId is required' });
+      assertUnitLinkedPolicyAccess(state, payload, policyId);
+      const weekStart = searchParams.get('weekStart')?.trim() || undefined;
+      return ok(weekStart
+        ? buildWeeklyUnitLinkedStatement(state.world, policyId, weekStart)
+        : listWeeklyUnitLinkedStatements(state.world, policyId, 8));
+    }
+
+    case 'GET /unit-linked/charges':
+      requireInternal(portalPrincipal(payload), ['fund-investment-manager', 'fund-configuration']);
+      return ok({
+        rules: state.world.unitLinked.listAdHocChargeRules(),
+        audit: state.world.unitLinked.adHocChargeAudit(20),
+      });
+
+    case 'POST /unit-linked/preview': {
+      const input = unitLinkedPaymentInput(payload);
+      assertUnitLinkedPolicyAccess(state, payload, input.policyId);
+      return ok(previewUnitLinkedInvestmentPayment(state.world, unitLinkedPaymentRouteInput(state, payload, input)));
+    }
+
+    case 'POST /unit-linked/pay': {
+      const input = unitLinkedPaymentInput(payload);
+      assertUnitLinkedPolicyAccess(state, payload, input.policyId);
+      return ok(executeUnitLinkedInvestmentPayment(state.world, unitLinkedPaymentRouteInput(state, payload, input)));
+    }
+
+    case 'POST /unit-linked/allocations': {
+      const input = unitLinkedAllocationsInput(payload);
+      assertUnitLinkedPolicyAccess(state, payload, input.policyId);
+      return ok(updateUnitLinkedAllocations(state.world, { ...input, at: unitLinkedRuntimeTimestamp(state, payload), by: portalActor(portalPrincipal(payload), payload) }));
+    }
+
+    case 'POST /unit-linked/switch': {
+      const input = unitLinkedSwitchInput(payload);
+      assertUnitLinkedPolicyAccess(state, payload, input.policyId);
+      return ok(executeUnitLinkedSwitch(state.world, { ...input, at: unitLinkedRuntimeTimestamp(state, payload), by: portalActor(portalPrincipal(payload), payload) }));
+    }
+
+    case 'POST /unit-linked/charges': {
+      requireInternal(portalPrincipal(payload), ['fund-investment-manager', 'fund-configuration']);
+      const productId = reqString(payload, 'productId');
+      const channelCode = reqString(payload, 'channelCode');
+      assertUnitLinkedChargeScope(state, productId, channelCode);
+      const effectiveTo = payload['effectiveTo'] === null ? null : optString(payload, 'effectiveTo');
+      const rule = state.world.unitLinked.configureAdHocCharge({
+        productId,
+        channelCode,
+        chargeBps: reqInt(payload, 'chargeBps', { min: 0, max: 10_000 }),
+        ...(optBool(payload, 'enabled') !== undefined ? { enabled: optBool(payload, 'enabled') } : {}),
+        ...(optString(payload, 'effectiveFrom') !== undefined ? { effectiveFrom: optString(payload, 'effectiveFrom') } : {}),
+        ...(effectiveTo !== undefined ? { effectiveTo } : {}),
+        at: unitLinkedRuntimeTimestamp(state, payload),
+        by: portalActor(portalPrincipal(payload), payload),
+      });
+      return ok({ rule, rules: state.world.unitLinked.listAdHocChargeRules(), audit: state.world.unitLinked.adHocChargeAudit(20) });
+    }
+
+    case 'POST /unit-linked/nav-cycle': {
+      const principal = portalPrincipal(payload);
+      requireInternal(principal, [...UNIT_LINKED_SERVICING_ROLES]);
+      return ok(processUnitLinkedInvestmentNavCycle(state.world, {
+        valuationDate: reqString(payload, 'valuationDate'),
+        at: unitLinkedRuntimeTimestamp(state, payload),
+        by: portalActor(principal, payload),
+      }));
     }
 
     case 'GET /roundup':
@@ -408,6 +621,7 @@ async function dispatchApiRouteInner(
     /* ------------------------------------------- previews & decision theatre */
     case 'POST /preview/switch': {
       const policyId = String(payload['policyId'] ?? 'UL-000123');
+      assertUnitLinkedPolicyAccess(state, payload, policyId);
       const amount = payload['amount'] !== undefined
         ? parseAmount(String(payload['amount']), 'AED')
         : money(BigInt(reqInt(payload, 'amountMinor', { min: 0, fallback: 200000 })), 'AED');
@@ -416,7 +630,7 @@ async function dispatchApiRouteInner(
         fromFundId: String(payload['fromFundId'] ?? 'FGLOBAL'),
         toFundId: String(payload['toFundId'] ?? 'FBAL'),
         amount,
-        instructionAt: String(payload['instructionAt'] ?? `${state.world.asOf}T16:10:00+04:00`),
+        instructionAt: unitLinkedRuntimeTimestamp(state, payload, 'instructionAt'),
         disclaimer: AE_PACK.illustration.wording,
       });
       return ok({ ...preview, feeLabel: formatAmount(preview.fee), netLabel: formatAmount(preview.netInvested) });
@@ -424,6 +638,7 @@ async function dispatchApiRouteInner(
 
     case 'POST /preview/withdrawal': {
       const policyId = String(payload['policyId'] ?? 'UL-000123');
+      assertUnitLinkedPolicyAccess(state, payload, policyId);
       const amount = payload['amount'] !== undefined
         ? parseAmount(String(payload['amount']), 'AED')
         : money(BigInt(reqInt(payload, 'amountMinor', { min: 0, fallback: 150000 })), 'AED');
@@ -431,7 +646,7 @@ async function dispatchApiRouteInner(
         policyId,
         fundId: String(payload['fundId'] ?? 'FBAL'),
         amount,
-        instructionAt: String(payload['instructionAt'] ?? `${state.world.asOf}T11:00:00+04:00`),
+        instructionAt: unitLinkedRuntimeTimestamp(state, payload, 'instructionAt'),
         disclaimer: AE_PACK.illustration.wording,
       });
       return ok({
@@ -1031,6 +1246,8 @@ async function dispatchApiRouteInner(
     }
 
     case 'POST /funds/valuation': {
+      const principal = portalPrincipal(payload);
+      requireInternal(principal, [...UNIT_LINKED_SERVICING_ROLES]);
       const injected = state.world.erp.injectNav(state.world, {
         fundId: String(payload['fundId'] ?? 'FGLOBAL'),
         ...(payload['valuationDate'] ? { valuationDate: String(payload['valuationDate']) } : {}),
@@ -1039,6 +1256,7 @@ async function dispatchApiRouteInner(
         ...(payload['unitsInIssue'] ? { unitsInIssue: String(payload['unitsInIssue']) } : {}),
         ...(payload['source'] ? { source: String(payload['source']) } : {}),
         ...(payload['revisionOf'] ? { revisionOf: String(payload['revisionOf']) } : {}),
+        processedAt: unitLinkedRuntimeTimestamp(state, payload, 'processedAt'),
       });
       return ok(injected);
     }
@@ -3818,12 +4036,27 @@ async function dispatchApiRouteInner(
         unitHoldings: state.world.unitLinked.transactions('UL-000123').length,
       });
 
-    case 'GET /units':
+    case 'GET /units': {
+      const policies = visibleUnitLinkedPolicies(state, payload);
+      // Keep the original golden-policy fields for existing console clients. The additional
+      // collections make ownership filtering explicit without changing reproduce to an array.
+      const legacyPolicy = policies.find((policy) => policy.policyId === 'UL-000123');
+      const policyUnits = policies.flatMap((policy) => state.world.unitLinked.unitsHeld(policy.policyId)
+        .map((holding) => ({ policyId: policy.policyId, fundId: holding.fundId, units: unitsToDecimal(holding.units) })));
+      const reproductions = policies.map((policy) => ({
+        policyId: policy.policyId,
+        ...state.world.unitLinked.reproduce(policy.policyId),
+      }));
       return ok({
         fundUnitsInIssue: state.world.nav.listFunds().map((f) => ({ fundId: f.id, units: unitsToDecimal(state.world.unitLinked.unitsInIssue(f.id)) })),
-        policyUnits: state.world.unitLinked.unitsHeld('UL-000123').map((h) => ({ fundId: h.fundId, units: unitsToDecimal(h.units) })),
-        reproduce: state.world.unitLinked.reproduce('UL-000123'),
+        policyUnits: legacyPolicy
+          ? state.world.unitLinked.unitsHeld(legacyPolicy.policyId).map((holding) => ({ fundId: holding.fundId, units: unitsToDecimal(holding.units) }))
+          : [],
+        reproduce: legacyPolicy ? state.world.unitLinked.reproduce(legacyPolicy.policyId) : { ok: true, detail: [] },
+        policyUnitsByPolicy: policyUnits,
+        reproductions,
       });
+    }
 
     /* ---------- role-based pre-load security gate, AI RBAC, DOA approvals & smart auto-pick */
     case 'GET /security/rbac':

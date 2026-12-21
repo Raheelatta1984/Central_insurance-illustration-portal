@@ -36,6 +36,7 @@ import { RatePrice, RateRow, RateTables } from './rating.js';
 import { OmniChannelRegistry } from './channels.js';
 import type { PartnerScope } from './partner-portal.js';
 import { requirePolicyChargeRules } from './policy-charge-rules.js';
+import { processUnitLinkedInvestmentNavCycle } from './unitlinked-statement.js';
 import { toDecimalString } from './money.js';
 import { DistributionGovernance, MARSH_EXAMPLE } from './providers.js';
 import {
@@ -184,6 +185,9 @@ export interface PremiumReceipt {
   readonly paymentMethod: string;
   readonly journalIds: readonly string[];
   readonly note: string;
+  /** Deferred unit-linked allocation linkage; absent for legacy receipts. */
+  readonly instructionId?: string;
+  readonly legId?: string;
 }
 
 export type NonFinancialAlterationKind =
@@ -690,6 +694,12 @@ export class ErpManager {
     };
     this.receipts.push(receipt);
     return receipt;
+  }
+
+  /** Find an already-written deferred investment receipt without creating or crediting it again. */
+  investmentReceipt(instructionId: string, legId: string): PremiumReceipt | undefined {
+    const receipt = this.receipts.find((item) => item.instructionId === instructionId && item.legId === legId);
+    return receipt ? { ...receipt, journalIds: [...receipt.journalIds] } : undefined;
   }
 
   recordAlterationRecord(input: Omit<PolicyAlteration, 'id'>): PolicyAlteration {
@@ -1224,6 +1234,7 @@ export class ErpManager {
       const holdings = funds.length > 0 ? funds : [{ fundId: 'FGLOBAL' }, { fundId: 'FBAL' }];
       w.unitLinked.openPolicy({
         policyId: policy.policyId,
+        partyId: policy.partyId,
         entityId: policy.entityId,
         productId: policy.productId,
         currency: policy.currency,
@@ -1361,6 +1372,7 @@ export class ErpManager {
       const holdings = w.nav.listFunds().map((f) => ({ fundId: f.id }));
       w.unitLinked.openPolicy({
         policyId: policy.policyId,
+        partyId: policy.partyId,
         entityId: policy.entityId,
         productId: policy.productId,
         currency: policy.currency,
@@ -1965,6 +1977,8 @@ export class ErpManager {
     unitsInIssue?: string;
     source?: string;
     revisionOf?: string;
+    /** Runtime processing time for HTTP NAV publication; direct callers retain the cycle default. */
+    processedAt?: string;
   }) {
     const fund = w.nav.fund(input.fundId);
     const rawDate = input.valuationDate?.trim() || w.asOf;
@@ -1987,6 +2001,12 @@ export class ErpManager {
     });
 
     const reconcile = w.nav.reconcile(fund.id, valuationDate);
+    // A newly published NAV is the cycle boundary for queued customer instructions. Processing is
+    // explicit and idempotent per leg; it never uses the preview's estimated price.
+    const navCycle = processUnitLinkedInvestmentNavCycle(w, {
+      valuationDate: valuation.valuationDate,
+      ...(input.processedAt ? { at: input.processedAt } : {}),
+    });
     return {
       fundId: fund.id,
       valuationDate: valuation.valuationDate,
@@ -1999,6 +2019,7 @@ export class ErpManager {
       residual: formatAmount(valuation.residual),
       reconciled: reconcile.ok,
       reconcile,
+      investmentCycle: navCycle,
     };
   }
 
@@ -3062,6 +3083,8 @@ export class ErpManager {
       paymentMethod: r.paymentMethod,
       journalIds: [...r.journalIds],
       note: r.note,
+      ...(r.instructionId ? { instructionId: r.instructionId } : {}),
+      ...(r.legId ? { legId: r.legId } : {}),
     }));
 
     const alterations = [...this.alterations].reverse().map((a) => ({

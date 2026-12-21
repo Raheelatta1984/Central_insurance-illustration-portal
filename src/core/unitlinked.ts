@@ -35,6 +35,12 @@ export interface UnitTransaction {
   readonly channel?: 'scheduled-premium' | 'ad-hoc-topup' | 'debit-card-roundup';
   /** Gross cash received before entry charge deduction, when applicable. */
   readonly grossAmount?: Money;
+  /** The exact filed rule version that priced an ad-hoc investment, when one was resolved. */
+  readonly chargeRule?: AdHocChargeRuleReference;
+  /** The explicit distribution channel, never inferred from the policy number or a legacy record. */
+  readonly channelCode?: string;
+  /** When a queued instruction was actually allocated, distinct from its original instruction time. */
+  readonly allocatedAt?: string;
   readonly note: string;
 }
 
@@ -58,8 +64,87 @@ export const DEFAULT_CHARGES: ChargeSchedule = {
   adminFeeMonthlyMinor: 2500,   // 25.00 in a 2-dp currency
 };
 
+/** A current, versioned charge rule. Historical versions remain on the engine's audit trail. */
+export interface AdHocChargeRule {
+  readonly id: string;
+  readonly productId: string;
+  readonly channelCode: string;
+  readonly chargeBps: number;
+  readonly enabled: boolean;
+  /** Inclusive calendar dates in the policy's operating timezone. */
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly version: number;
+  readonly updatedAt: string;
+  readonly updatedBy: string;
+}
+
+/** Immutable reference copied onto a unit transaction so its charge can be reproduced later. */
+export interface AdHocChargeRuleReference {
+  readonly ruleId: string;
+  readonly version: number;
+  readonly productId: string;
+  readonly channelCode: string;
+}
+
+export interface AdHocChargeAudit {
+  readonly at: string;
+  readonly by: string;
+  readonly action: 'created' | 'updated';
+  readonly ruleId: string;
+  readonly version: number;
+  readonly productId: string;
+  readonly channelCode: string;
+  readonly chargeBps: number;
+}
+
+export type InvestmentInstructionStatus = 'pending-next-nav' | 'partially-allocated' | 'allocated';
+
+/** One customer-selected fund leg. It remains pending until its exact dealing NAV exists. */
+export interface InvestmentInstructionLeg {
+  readonly legId: string;
+  readonly fundId: string;
+  readonly grossAmount: Money;
+  readonly chargeBps: number;
+  readonly charge: Money;
+  readonly netAmount: Money;
+  readonly dealingPoint: DealingPoint;
+  readonly chargeRule?: AdHocChargeRuleReference;
+  status: 'pending-next-nav' | 'allocated';
+  transactionId: string | null;
+  /** Set only after the corresponding ERP receipt has been linked successfully. */
+  receiptId: string | null;
+}
+
+/**
+ * A durable-in-this-demo instruction, not an allocation. The party id is copied from the policy at
+ * capture time so the instruction can be traced by both customer and policy without trusting a
+ * request-body identity later.
+ */
+export interface InvestmentInstruction {
+  readonly id: string;
+  readonly policyId: string;
+  readonly partyId: string;
+  readonly productId: string;
+  readonly channelCode?: string;
+  readonly instructionAt: string;
+  readonly createdAt: string;
+  readonly by: string;
+  readonly paymentMethod: string;
+  readonly note: string;
+  readonly grossAmount: Money;
+  readonly chargeBps: number;
+  readonly chargeRule?: AdHocChargeRuleReference;
+  readonly legs: InvestmentInstructionLeg[];
+  status: InvestmentInstructionStatus;
+  readonly transactionIds: string[];
+  readonly receiptIds: string[];
+}
+
 export interface PolicyMeta {
   readonly policyId: string;
+  /** Customer identifier used to bind instructions to the policy owner. */
+  readonly partyId?: string;
   readonly entityId: string;
   readonly productId: string;
   readonly currency: string;
@@ -73,10 +158,34 @@ interface FundHolding { units: bigint; lockInUntil?: string }
 
 export class UnitLinkedError extends Error {}
 
+function ruleIdentifier(value: string, label: string): string {
+  const normalized = (value ?? '').trim().toUpperCase();
+  if (!/^[A-Z0-9][A-Z0-9_-]{0,79}$/.test(normalized)) {
+    throw new UnitLinkedError(`${label} must be an uppercase identifier`);
+  }
+  return normalized;
+}
+
+function ruleDate(value: string, label: string): string {
+  const date = (value ?? '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new UnitLinkedError(`${label} must be an ISO calendar date`);
+  const parsed = new Date(`${date}T00:00:00Z`);
+  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) {
+    throw new UnitLinkedError(`${label} must be a real ISO calendar date`);
+  }
+  return date;
+}
+
+
 export class UnitLinkedEngine {
   private readonly holdings = new Map<string, Map<string, FundHolding>>();
   private readonly txns: UnitTransaction[] = [];
   private readonly meta = new Map<string, PolicyMeta>();
+  private readonly adHocRules = new Map<string, AdHocChargeRule>();
+  private readonly adHocRuleVersions = new Map<string, AdHocChargeRule[]>();
+  private readonly adHocChargeTrail: AdHocChargeAudit[] = [];
+  private adHocChargeSeq = 0;
+  private readonly investmentInstructions = new Map<string, InvestmentInstruction>();
   private seq = 0;
 
   constructor(
@@ -94,6 +203,259 @@ export class UnitLinkedEngine {
   updateCharges(patch: Partial<ChargeSchedule>): ChargeSchedule {
     this.charges = { ...this.charges, ...patch };
     return this.chargeSchedule();
+  }
+
+  /** File or version an ad-hoc charge for one exact product and channel. No caller-supplied
+   * override is needed at the servicing boundary; the resolved version is stored on the txn. */
+  configureAdHocCharge(input: {
+    productId: string;
+    channelCode: string;
+    chargeBps: number;
+    enabled?: boolean;
+    effectiveFrom?: string;
+    effectiveTo?: string | null;
+    at?: string;
+    by?: string;
+  }): AdHocChargeRule {
+    const productId = ruleIdentifier(input.productId, 'productId');
+    const channelCode = ruleIdentifier(input.channelCode, 'channelCode');
+    const chargeBps = Number(input.chargeBps);
+    if (!Number.isInteger(chargeBps) || chargeBps < 0 || chargeBps > 10_000) {
+      throw new UnitLinkedError('ad-hoc charge must be a whole number of basis points from 0 to 10,000');
+    }
+    const key = `${productId}|${channelCode}`;
+    const existing = this.adHocRules.get(key);
+    const effectiveFrom = ruleDate(input.effectiveFrom ?? existing?.effectiveFrom ?? '1970-01-01', 'effectiveFrom');
+    const effectiveTo = input.effectiveTo !== undefined
+      ? (input.effectiveTo ? ruleDate(input.effectiveTo, 'effectiveTo') : null)
+      : existing?.effectiveTo ?? null;
+    if (effectiveTo && effectiveTo < effectiveFrom) throw new UnitLinkedError('effectiveTo cannot precede effectiveFrom');
+    const updatedAt = input.at ?? new Date().toISOString();
+    if (Number.isNaN(Date.parse(updatedAt))) throw new UnitLinkedError('charge rule updatedAt must be a valid timestamp');
+    const id = existing?.id ?? `AH-C-${String(++this.adHocChargeSeq).padStart(6, '0')}`;
+    const version = (existing?.version ?? 0) + 1;
+    const rule: AdHocChargeRule = {
+      id, productId, channelCode, chargeBps,
+      enabled: input.enabled ?? existing?.enabled ?? true,
+      effectiveFrom, effectiveTo, version, updatedAt,
+      updatedBy: input.by?.trim() || 'fund-investment-manager',
+    };
+    this.adHocRules.set(key, rule);
+    const versions = this.adHocRuleVersions.get(id) ?? [];
+    versions.push(rule);
+    this.adHocRuleVersions.set(id, versions);
+    this.adHocChargeTrail.push({
+      at: updatedAt, by: rule.updatedBy, action: existing ? 'updated' : 'created', ruleId: id,
+      version, productId, channelCode, chargeBps,
+    });
+    return { ...rule };
+  }
+
+  /** Resolve the rule version effective on the instruction date in the policy's timezone.
+   * Versions are selected by their own effective window, never by the policy number or by an
+   * caller-supplied rate. A disabled latest matching version blocks fallback to an older rate. */
+  resolveAdHocCharge(input: { productId: string; channelCode: string; effectiveDate: string }): AdHocChargeRule {
+    const productId = ruleIdentifier(input.productId, 'productId');
+    const channelCode = ruleIdentifier(input.channelCode, 'channelCode');
+    const effectiveDate = ruleDate(input.effectiveDate, 'effectiveDate');
+    const current = this.adHocRules.get(`${productId}|${channelCode}`);
+    if (!current) throw new UnitLinkedError(`No ad-hoc investment charge rule is filed for ${productId} via ${channelCode}`);
+    const candidates = (this.adHocRuleVersions.get(current.id) ?? [])
+      .filter((rule) => rule.productId === productId && rule.channelCode === channelCode
+        && effectiveDate >= rule.effectiveFrom && (!rule.effectiveTo || effectiveDate <= rule.effectiveTo))
+      .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom) || a.version - b.version);
+    const rule = candidates.at(-1);
+    if (!rule) throw new UnitLinkedError(`No ad-hoc investment charge rule is effective for ${productId} via ${channelCode} on ${effectiveDate}`);
+    if (!rule.enabled) throw new UnitLinkedError(`Ad-hoc investment charge rule ${rule.id} v${rule.version} is disabled`);
+    return { ...rule };
+  }
+
+  listAdHocChargeRules(): AdHocChargeRule[] {
+    return [...this.adHocRules.values()]
+      .sort((a, b) => a.productId.localeCompare(b.productId) || a.channelCode.localeCompare(b.channelCode))
+      .map((rule) => ({ ...rule }));
+  }
+
+  adHocChargeRuleVersions(ruleId: string): AdHocChargeRule[] {
+    return (this.adHocRuleVersions.get(ruleId) ?? []).map((rule) => ({ ...rule }));
+  }
+
+  adHocChargeAudit(limit = 20): AdHocChargeAudit[] {
+    return this.adHocChargeTrail.slice(-Math.max(0, limit)).reverse().map((entry) => ({ ...entry }));
+  }
+
+  /** Capture a customer investment without changing holdings, receipts, journals or units.
+   * The dealing point is fixed now; allocation is a separate, explicit NAV-cycle operation. */
+  queueAdHocInvestment(input: {
+    policyId: string;
+    partyId: string;
+    channelCode?: string;
+    instructionAt: string;
+    createdAt?: string;
+    by?: string;
+    paymentMethod?: string;
+    note?: string;
+    chargeBps: number;
+    chargeRule?: AdHocChargeRuleReference;
+    /** Calendar date used to select the filed charge version in the policy timezone. */
+    chargeEffectiveDate?: string;
+    legs: Array<{ fundId: string; amount: Money }>;
+  }): InvestmentInstruction {
+    const meta = this.policy(input.policyId);
+    const partyId = input.partyId?.trim();
+    if (!partyId) throw new UnitLinkedError('partyId is required for an investment instruction');
+    const retainedPartyId = meta.partyId?.trim();
+    // Never infer or accept an owner for a legacy account whose owner metadata was not retained.
+    // The policy owner is authoritative; a request-body party id cannot reassign an instruction.
+    if (!retainedPartyId) throw new UnitLinkedError(`policy ${meta.policyId} has no retained owner for an investment instruction`);
+    if (partyId !== retainedPartyId) throw new UnitLinkedError('investment instruction party does not match the policy owner');
+    if (Number.isNaN(Date.parse(input.instructionAt))) throw new UnitLinkedError('investment instruction timestamp is invalid');
+    if (!Array.isArray(input.legs) || input.legs.length === 0) throw new UnitLinkedError('at least one selected fund is required');
+    const chargeBps = Number(input.chargeBps);
+    if (!Number.isInteger(chargeBps) || chargeBps < 0 || chargeBps > 10_000) {
+      throw new UnitLinkedError('charge rate must be a whole number of basis points from 0 to 10,000');
+    }
+    const channelCode = input.channelCode ? ruleIdentifier(input.channelCode, 'channelCode') : undefined;
+    if (input.chargeRule) {
+      if (!input.chargeEffectiveDate) throw new UnitLinkedError('chargeEffectiveDate is required with a filed charge rule');
+      const effectiveDate = ruleDate(input.chargeEffectiveDate, 'chargeEffectiveDate');
+      const versions = this.adHocRuleVersions.get(input.chargeRule.ruleId) ?? [];
+      const filed = versions.find((rule) => rule.version === input.chargeRule?.version);
+      if (!filed || filed.productId !== meta.productId || filed.productId !== input.chargeRule.productId
+        || filed.chargeBps !== chargeBps
+        || (channelCode && filed.channelCode !== channelCode) || filed.channelCode !== input.chargeRule.channelCode
+        || !filed.enabled || effectiveDate < filed.effectiveFrom || (filed.effectiveTo && effectiveDate > filed.effectiveTo)) {
+        throw new UnitLinkedError('charge rule reference does not match this investment instruction');
+      }
+      const selected = versions
+        .filter((rule) => rule.productId === meta.productId && rule.channelCode === filed.channelCode
+          && effectiveDate >= rule.effectiveFrom && (!rule.effectiveTo || effectiveDate <= rule.effectiveTo))
+        .sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom) || a.version - b.version)
+        .at(-1);
+      if (!selected || selected.id !== filed.id || selected.version !== filed.version || !selected.enabled) {
+        throw new UnitLinkedError('charge rule reference is not the effective filed version for the instruction date');
+      }
+    }
+    const seen = new Set<string>();
+    const validatedLegs = input.legs.map((leg) => {
+      const fundId = leg.fundId?.trim();
+      if (!fundId || seen.has(fundId)) throw new UnitLinkedError(`duplicate or empty fund in investment instruction: ${fundId}`);
+      seen.add(fundId);
+      const fund = this.nav.fund(fundId);
+      if (fund.currency !== meta.currency || leg.amount.currency !== meta.currency) {
+        throw new UnitLinkedError(`fund ${fundId} and investment amount must use ${meta.currency}`);
+      }
+      if (leg.amount.minor <= 0n) throw new UnitLinkedError('each investment leg must be greater than zero');
+      return {
+        fundId,
+        grossAmount: leg.amount,
+        charge: applyBps(leg.amount, chargeBps),
+        netAmount: sub(leg.amount, applyBps(leg.amount, chargeBps)),
+        dealingPoint: resolveDealingPoint(fund.dealingRule, input.instructionAt, fund.calendar),
+      };
+    });
+    // Reserve the id only after every input has passed validation.
+    const instructionId = `UL-INV-${String(++this.seq).padStart(6, '0')}`;
+    const legs: InvestmentInstructionLeg[] = validatedLegs.map((leg, index) => ({
+      legId: `${instructionId}-L${index + 1}`,
+      ...leg,
+      chargeBps,
+      ...(input.chargeRule ? { chargeRule: { ...input.chargeRule } } : {}),
+      status: 'pending-next-nav' as const,
+      transactionId: null,
+      receiptId: null,
+    }));
+    const grossAmount = legs.reduce((total, leg) => add(total, leg.grossAmount), zero(meta.currency));
+    const instruction: InvestmentInstruction = {
+      id: instructionId,
+      policyId: meta.policyId,
+      partyId: retainedPartyId,
+      productId: meta.productId,
+      ...(channelCode ? { channelCode } : {}),
+      instructionAt: input.instructionAt,
+      createdAt: input.createdAt ?? input.instructionAt,
+      by: input.by?.trim() || 'policy-servicing',
+      paymentMethod: input.paymentMethod?.trim() || 'bank-transfer',
+      note: input.note?.trim() || 'Customer ad-hoc investment instruction',
+      grossAmount,
+      chargeBps,
+      ...(input.chargeRule ? { chargeRule: { ...input.chargeRule } } : {}),
+      legs,
+      status: 'pending-next-nav',
+      transactionIds: [],
+      receiptIds: [],
+    };
+    if (this.investmentInstructions.has(instruction.id)) throw new UnitLinkedError(`investment instruction ${instruction.id} already exists`);
+    this.investmentInstructions.set(instruction.id, instruction);
+    return this.copyInvestmentInstruction(instruction);
+  }
+
+  private copyInvestmentInstruction(instruction: InvestmentInstruction): InvestmentInstruction {
+    return {
+      ...instruction,
+      legs: instruction.legs.map((leg) => ({ ...leg, dealingPoint: { ...leg.dealingPoint } })),
+      transactionIds: [...instruction.transactionIds],
+      receiptIds: [...instruction.receiptIds],
+    };
+  }
+
+  listInvestmentInstructions(policyId?: string): InvestmentInstruction[] {
+    return [...this.investmentInstructions.values()]
+      .filter((instruction) => !policyId || instruction.policyId === policyId)
+      .sort((a, b) => Date.parse(a.instructionAt) - Date.parse(b.instructionAt) || a.id.localeCompare(b.id))
+      .map((instruction) => this.copyInvestmentInstruction(instruction));
+  }
+
+  /** Allocate one pending leg at its already-resolved NAV. Repeating an allocated leg is
+   * idempotent and returns the original transaction rather than creating another receipt. */
+  allocateInvestmentLeg(instructionId: string, legId: string, allocatedAt?: string): UnitTransaction {
+    const instruction = this.investmentInstructions.get(instructionId);
+    const leg = instruction?.legs.find((candidate) => candidate.legId === legId);
+    if (!instruction || !leg) throw new UnitLinkedError(`unknown investment instruction leg ${legId}`);
+    if (leg.status === 'allocated') {
+      const existing = this.txns.find((txn) => txn.id === leg.transactionId);
+      if (!existing) throw new UnitLinkedError(`allocated investment leg ${legId} has no transaction`);
+      return existing;
+    }
+    const expected = resolveDealingPoint(this.nav.fund(leg.fundId).dealingRule, instruction.instructionAt, this.nav.fund(leg.fundId).calendar);
+    if (expected.valuationDate !== leg.dealingPoint.valuationDate) {
+      throw new UnitLinkedError(`dealing calendar changed for ${leg.fundId}; the instruction must be reviewed`);
+    }
+    // The NAV must be published for the target cycle; an estimate is never posted as an allocation.
+    this.nav.priceAt(leg.fundId, leg.dealingPoint.valuationDate);
+    const txn = this.payTopUp({
+      policyId: instruction.policyId,
+      amount: leg.grossAmount,
+      fundId: leg.fundId,
+      instructionAt: instruction.instructionAt,
+      topupChargeBps: leg.chargeBps,
+      channel: 'ad-hoc-topup',
+      channelCode: instruction.channelCode,
+      chargeRule: leg.chargeRule,
+      instructionId: instruction.id,
+      notePrefix: instruction.note,
+      allocatedAt,
+    });
+    leg.status = 'allocated';
+    leg.transactionId = txn.id;
+    instruction.transactionIds.push(txn.id);
+    instruction.status = instruction.legs.every((item) => item.status === 'allocated')
+      ? 'allocated'
+      : instruction.legs.some((item) => item.status === 'allocated') ? 'partially-allocated' : 'pending-next-nav';
+    return txn;
+  }
+
+  linkInvestmentReceipt(instructionId: string, legId: string, receiptId: string): void {
+    const instruction = this.investmentInstructions.get(instructionId);
+    const leg = instruction?.legs.find((candidate) => candidate.legId === legId);
+    if (!instruction || !leg || leg.status !== 'allocated' || !leg.transactionId) {
+      throw new UnitLinkedError(`cannot link a receipt to pending investment leg ${legId}`);
+    }
+    if (leg.receiptId && leg.receiptId !== receiptId) {
+      throw new UnitLinkedError(`investment leg ${legId} is already linked to receipt ${leg.receiptId}`);
+    }
+    leg.receiptId = receiptId;
+    if (!instruction.receiptIds.includes(receiptId)) instruction.receiptIds.push(receiptId);
   }
 
   openPolicy(meta: PolicyMeta, holdings: Array<{ fundId: string; units?: bigint; lockInUntil?: string }>): void {
@@ -230,7 +592,10 @@ export class UnitLinkedEngine {
     instructionAt: string;
     topupChargeBps?: number;
     channel?: 'ad-hoc-topup' | 'debit-card-roundup';
+    channelCode?: string;
+    chargeRule?: AdHocChargeRuleReference;
     instructionId?: string;
+    allocatedAt?: string;
     notePrefix?: string;
   }): UnitTransaction {
     if (input.amount.minor <= 0n) throw new UnitLinkedError('top-up amount must be greater than zero');
@@ -241,6 +606,15 @@ export class UnitLinkedEngine {
     const dp = resolveDealingPoint(fund.dealingRule, input.instructionAt, fund.calendar);
     const price = this.nav.priceAt(input.fundId, dp.valuationDate);
     const bps = input.topupChargeBps ?? this.charges.topupChargeBps;
+    if (input.chargeRule) {
+      const filed = this.adHocRuleVersions.get(input.chargeRule.ruleId)
+        ?.find((rule) => rule.version === input.chargeRule?.version);
+      if (!filed || filed.productId !== meta.productId || filed.productId !== input.chargeRule.productId
+        || filed.channelCode !== input.chargeRule.channelCode || filed.chargeBps !== bps
+        || (input.channelCode && filed.channelCode !== input.channelCode.toUpperCase())) {
+        throw new UnitLinkedError(`charge rule ${input.chargeRule.ruleId} v${input.chargeRule.version} does not match the top-up rate or product/channel`);
+      }
+    }
     const charge = applyBps(input.amount, bps);
     const net = sub(input.amount, charge);
     const units = unitsForAmount(net, price);
@@ -274,6 +648,9 @@ export class UnitLinkedEngine {
       charges: charge.minor > 0n ? [{ code: 'topup', amount: charge, basis: `${bps} bps of ${channel === 'debit-card-roundup' ? 'round-up' : 'top-up'}` }] : [],
       instructionAt: at, dealingPoint: dp, journalIds: ids,
       ...(input.instructionId ? { instructionId: input.instructionId } : {}),
+      ...(input.allocatedAt ? { allocatedAt: input.allocatedAt } : {}),
+      ...(input.chargeRule ? { chargeRule: input.chargeRule } : {}),
+      ...(input.channelCode ? { channelCode: input.channelCode.toUpperCase() } : {}),
       channel, grossAmount: input.amount,
       note: `${prefix}converted ${formatAmount(net)} into ${unitsToDecimal(units)} units at ${priceToDecimal(price)} (${dp.explanation})`,
     };
