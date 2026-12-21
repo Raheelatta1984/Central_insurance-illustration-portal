@@ -8,6 +8,21 @@ import type { WhatsNewEntry } from './whatsnew.js';
 
 export const AUTO_WHATS_NEW_ENTRIES: ReadonlyArray<WhatsNewEntry> = [
   {
+    "id": "WN-PR-54",
+    "at": "2026-12-21",
+    "title": "Harden unit-linked investment servicing",
+    "category": "improvement",
+    "source": "PR #54 · merged 2026-12-21 · auto-filed",
+    "why": "This improves day-to-day operation: harden unit-linked investment servicing.",
+    "what": "Adds deferred NAV instruction capture and atomic in-memory NAV-cycle processing, owner-scoped HTTP reads, runtime-clock enforcement, versioned product/channel charge rules, demo rollback coverage, and weekly statement regressions. Preserves the read-only statement panel and excludes the unapproved servicing/charge-management UIs. Validation: typecheck, full Vitest suite (106 files / 1157 tests), lint (0 errors), build, API docs generation, and diff check.",
+    "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+    "area": "Overview",
+    "risk": "low",
+    "stage": "shipped",
+    "pr": 54,
+    "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/54"
+  },
+  {
     "id": "WN-PR-50",
     "at": "2026-11-06",
     "title": "Add filtered unit-linked statement movement totals",
@@ -99,4 +114,4 @@ export const AUTO_WHATS_NEW_ENTRIES: ReadonlyArray<WhatsNewEntry> = [
   }
 ];
 
-export const WHATS_NEW_FEED_WATERMARK = "2026-11-06T11:20:12Z";
+export const WHATS_NEW_FEED_WATERMARK = "2026-12-21T14:31:55Z";

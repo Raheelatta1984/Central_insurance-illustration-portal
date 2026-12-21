@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-21T14:31:29.158Z",
+  "capturedAt": "2026-12-21T14:33:06.232Z",
   "base": "http://127.0.0.1:8787",
   "note": "Recorded from the live engine by tools/offline-record.mjs. The offline console replays these responses so the product can be demonstrated without a server. Refreshed with the guided customer journey (GET /api/journey and the whole POST /api/journey/submit sequence) on 2026-10-18T17:38:11.943Z.",
   "responses": {
@@ -32486,7 +32486,7 @@
                 "facts": [
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                  "20 filed entries, latest dated 2026-11-06. Each says why, what changed and what you need to do."
+                  "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
                 ],
                 "tone": "info",
                 "curated": true
@@ -34677,7 +34677,7 @@
             "whats-new": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-              "20 filed entries, latest dated 2026-11-06. Each says why, what changed and what you need to do."
+              "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
             ],
             "warehouse": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -37511,6 +37511,21 @@
         "whatsNew": {
           "entries": [
             {
+              "id": "WN-PR-54",
+              "at": "2026-12-21",
+              "title": "Harden unit-linked investment servicing",
+              "category": "improvement",
+              "source": "PR #54 · merged 2026-12-21 · auto-filed",
+              "why": "This improves day-to-day operation: harden unit-linked investment servicing.",
+              "what": "Adds deferred NAV instruction capture and atomic in-memory NAV-cycle processing, owner-scoped HTTP reads, runtime-clock enforcement, versioned product/channel charge rules, demo rollback coverage, and weekly statement regressions. Preserves the read-only statement panel and excludes the unapproved servicing/charge-management UIs. Validation: typecheck, full Vitest suite (106 files / 1157 tests), lint (0 errors), build, API docs generation, and diff check.",
+              "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+              "area": "Overview",
+              "risk": "low",
+              "stage": "shipped",
+              "pr": 54,
+              "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/54"
+            },
+            {
               "id": "WN-PR-50",
               "at": "2026-11-06",
               "title": "Add filtered unit-linked statement movement totals",
@@ -37776,7 +37791,7 @@
             "fix",
             "data"
           ],
-          "latestAt": "2026-11-06",
+          "latestAt": "2026-12-21",
           "pending": 0,
           "howEntriesAreMade": "Entries are published automatically from pull requests: opening a PR files a proposed entry and merging it into main ships it with the merge date. The PR title, labels, and its Why / What changed / What you need to do sections become the operator note; label an internal PR whats-new:skip to leave it out. Older releases remain in the curated seed. Entries filed using this screen are temporary and do not survive a restart."
         },
@@ -65789,6 +65804,21 @@
       "body": {
         "entries": [
           {
+            "id": "WN-PR-54",
+            "at": "2026-12-21",
+            "title": "Harden unit-linked investment servicing",
+            "category": "improvement",
+            "source": "PR #54 · merged 2026-12-21 · auto-filed",
+            "why": "This improves day-to-day operation: harden unit-linked investment servicing.",
+            "what": "Adds deferred NAV instruction capture and atomic in-memory NAV-cycle processing, owner-scoped HTTP reads, runtime-clock enforcement, versioned product/channel charge rules, demo rollback coverage, and weekly statement regressions. Preserves the read-only statement panel and excludes the unapproved servicing/charge-management UIs. Validation: typecheck, full Vitest suite (106 files / 1157 tests), lint (0 errors), build, API docs generation, and diff check.",
+            "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+            "area": "Overview",
+            "risk": "low",
+            "stage": "shipped",
+            "pr": 54,
+            "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/54"
+          },
+          {
             "id": "WN-PR-50",
             "at": "2026-11-06",
             "title": "Add filtered unit-linked statement movement totals",
@@ -66054,7 +66084,7 @@
           "fix",
           "data"
         ],
-        "latestAt": "2026-11-06",
+        "latestAt": "2026-12-21",
         "pending": 0,
         "howEntriesAreMade": "Entries are published automatically from pull requests: opening a PR files a proposed entry and merging it into main ships it with the merge date. The PR title, labels, and its Why / What changed / What you need to do sections become the operator note; label an internal PR whats-new:skip to leave it out. Older releases remain in the curated seed. Entries filed using this screen are temporary and do not survive a restart."
       }
@@ -68789,7 +68819,7 @@
               "facts": [
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                "20 filed entries, latest dated 2026-11-06. Each says why, what changed and what you need to do."
+                "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
               ],
               "tone": "info",
               "curated": true
@@ -70980,7 +71010,7 @@
           "whats-new": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-            "20 filed entries, latest dated 2026-11-06. Each says why, what changed and what you need to do."
+            "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
           ],
           "warehouse": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
