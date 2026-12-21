@@ -143,6 +143,12 @@ export const TAB_GUIDES: Readonly<Record<string, GuideSeed>> = Object.freeze({
     doThis: ['Read the valuation history per fund, including today.', 'Read the look-through composition and any Shariah composition warning.', 'Find the reconciliation line and check the residual is named, not buried in rounding.'],
     watch: 'A non-screened instrument inside a Shariah fund raises a warning; it never passes silently.',
   },
+  'fund-management': {
+    headline: 'Operate funds, publish NAV and download auditable reports',
+    body: 'The dedicated Fund Management module operates the same live NAV ledger as Funds & NAV. It provides a portfolio dashboard, exact instrument look-through, lifecycle controls, valuation revisions and period-filtered CSV or JSON reports. Economic terms are immutable once valuation history exists.',
+    doThis: ['Select a fund and read its current status, latest valuation and audit trail.', 'Create a fund with exact composition weights and an opening valuation.', 'Publish market prices and NAV corrections; revisions preserve history.', 'Generate and download a NAV, reconciliation, instrument, audit, performance or dashboard report.'],
+    watch: 'Only internal fund-investment roles can operate this module. Customer-facing servicing and manager charge-management screens are not part of it.',
+  },
   'funds-accounting': {
     headline: 'Make the accounting treatment explicit before money posts',
     body: 'A separate configuration surface for country standards, fund valuation and revenue treatment, plus dynamically resolved debit/credit mappings. Each event creates a balanced voucher with its policy context and a real ledger journal link.',
@@ -656,6 +662,7 @@ export function worldFacts(w: World): Record<string, string[]> {
     decisions: [...shared, 'Previews are priced by the same engine as live transactions: nothing on this screen has moved money.'],
     cover: [...shared, 'Micro-duration cover charges only between an explicit start and stop; auto-start is off unless it was elected.'],
     funds: [...shared, `${funds.length} funds published; ${funds.filter((f) => f.shariahScreened).length} of them Shariah-screened.`],
+    'fund-management': [...shared, `${funds.length} funds, ${w.nav.listInstruments().length} instruments and ${w.fundManagement.snapshot(w.asOf).audit.length} lifecycle audit events; economic terms are locked after valuation history.`],
     'funds-accounting': [...shared, `${accountingStats.configs} country standards, ${accountingStats.rules} fund rules, ${accountingStats.mappings} mappings and ${accountingStats.vouchers} event vouchers on file; ${accountingStats.balanced ? 'all vouchers balance' : 'an unbalanced voucher needs review'}.`],
     'super-funds': [...shared, `${superStats.products} super products, ${superStats.active} active members, ${superStats.charges} monthly charge runs and ${superStats.allocations} income allocations.`],
     batch: [...shared, `${w.batch.stats().definitions} batch events set up (${w.batch.stats().enabled} enabled), ${w.batch.stats().runs} runs on file, ${w.batch.stats().postedLines} lines posted. Lapsed, fully-withdrawn and surrendered policies are skipped, never charged.`],

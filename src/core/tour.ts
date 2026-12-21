@@ -45,6 +45,7 @@ export const CONSOLE_TABS = [
   { id: 'decisions', label: 'Decision theatre', icon: '⇄' },
   { id: 'cover', label: 'Cover control', icon: '⏻' },
   { id: 'funds', label: 'Funds & NAV', icon: '≣' },
+  { id: 'fund-management', label: 'Fund Management', icon: '▣' },
   { id: 'funds-accounting', label: 'Funds accounting', icon: '▦' },
   { id: 'super-funds', label: 'Super funds', icon: '⬢' },
   { id: 'warehouse', label: 'Data warehouse', icon: '⊞' },
@@ -334,7 +335,7 @@ export const TOUR: TourStep[] = [
     api: ['GET /api/batch', 'POST /api/batch/setup', 'POST /api/batch/run'],
   },
   {
-    at: '00:54', minutes: 2, tab: 'theme', title: 'Re-skin the entire ERP globally or scope a brand to a partner and omni-channel',
+    at: '00:54', minutes: 1, tab: 'theme', title: 'Re-skin the entire ERP globally or scope a brand to a partner and omni-channel',
     why: 'An insurer, a broker and a bank each carry their own visual identity. The entity theme applies globally across all 26 tabs; partner and omni-channel themes apply only to customer- and partner-facing surfaces (Partner settings, Customer journey, Underwriting/Quotation, Onboarding and Policyholder).',
     doThis: [
       'Click any one-click brand preset (e.g. Royal Takaful Emerald & Gold, Gulf Sovereign Gold & Navy, or Executive Daylight) or click “Apply / Set active” on ALK-TKF in the Filed theme layers table.',
@@ -347,6 +348,13 @@ export const TOUR: TourStep[] = [
       'Every theme upload, preset application, activation and toggle is recorded on the theme audit trail and AI ledger.',
     ],
     api: ['GET /api/themes', 'POST /api/themes/upload', 'POST /api/themes/activate', 'POST /api/themes/toggle'],
+  },
+  {
+    at: '00:55', minutes: 1, tab: 'fund-management', title: 'Operate the fund register and export an auditable report',
+    why: 'The dedicated Fund Management module operates the same live NAV ledger with controlled setup, prices, revisions, ownership look-through, dashboards and fingerprinted reports.',
+    doThis: ['Select a fund and inspect its valuation history and lifecycle audit.', 'Look through owned units into exact instrument exposures.', 'Generate and download a CSV or JSON dashboard or reconciliation report.'],
+    expect: ['Economic terms cannot be rewritten after valuation history exists.', 'Every action carries a runtime timestamp and operator.', 'Report fingerprints cover the exact exported content.'],
+    api: ['GET /api/fund-management', 'POST /api/fund-management/reports'],
   },
   {
     at: '00:56', minutes: 1, tab: 'whats-new', title: 'Read the plain-language release log and draft an entry from a commit',

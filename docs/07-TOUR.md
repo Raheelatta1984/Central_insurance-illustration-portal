@@ -1,6 +1,6 @@
 # 07 — The sixty-minute tour
 
-*Generated from `src/core/tour.ts` — the same data the console's Tour tab runs. 20 steps, 60 minutes.*
+*Generated from `src/core/tour.ts` — the same data the console's Tour tab runs. 22 steps, 60 minutes.*
 
 > **Live app:** run `npm install && npm run build && npm start`, then open the console and start on the **Tour** tab. Every number you see is computed by an engine in `src/core`; nothing on the screen is seeded display text.
 
@@ -25,9 +25,11 @@
 | 15 | 00:49 | Data warehouse | Query the single warehouse, fingerprinted exports and governed Snowflake / Excel / Access connections |
 | 16 | 00:52 | Batch processing | Run governed batch processing with event-based accounting and the terminal stop rule |
 | 17 | 00:54 | Application theme | Re-skin the entire ERP globally or scope a brand to a partner and omni-channel |
-| 18 | 00:56 | What's New | Read the plain-language release log and draft an entry from a commit |
-| 19 | 00:57 | Durability | Prove the books, and the reporting registers, can be restored |
-| 20 | 00:59 | Overview | The remainder of the hour: the fabric around the money |
+| 18 | 00:55 | Fund Management | Operate the fund register and export an auditable report |
+| 19 | 00:56 | What's New | Read the plain-language release log and draft an entry from a commit |
+| 20 | 00:57 | Durability | Prove the books, and the reporting registers, can be restored |
+| 21 | 00:58 | Card Round-Ups | Attach a debit card and invest everyday spare change straight into units |
+| 22 | 00:59 | Overview | The remainder of the hour: the fabric around the money |
 
 ## 1. 00:00 — Land on the whole book in one screen
 
@@ -374,7 +376,7 @@ Quotation generation, illustration generation, policy issuance and monthly anniv
 
 ## 17. 00:54 — Re-skin the entire ERP globally or scope a brand to a partner and omni-channel
 
-**Tab:** Application theme · **2 minutes**
+**Tab:** Application theme · **1 minutes**
 
 An insurer, a broker and a bank each carry their own visual identity. The entity theme applies globally across all 26 tabs; partner and omni-channel themes apply only to customer- and partner-facing surfaces (Partner settings, Customer journey, Underwriting/Quotation, Onboarding and Policyholder).
 
@@ -392,7 +394,27 @@ An insurer, a broker and a bank each carry their own visual identity. The entity
 
 *Endpoints: GET /api/themes · POST /api/themes/upload · POST /api/themes/activate · POST /api/themes/toggle*
 
-## 18. 00:56 — Read the plain-language release log and draft an entry from a commit
+## 18. 00:55 — Operate the fund register and export an auditable report
+
+**Tab:** Fund Management · **1 minutes**
+
+The dedicated Fund Management module operates the same live NAV ledger with controlled setup, prices, revisions, ownership look-through, dashboards and fingerprinted reports.
+
+**Do this**
+
+- Select a fund and inspect its valuation history and lifecycle audit.
+- Look through owned units into exact instrument exposures.
+- Generate and download a CSV or JSON dashboard or reconciliation report.
+
+**You should see**
+
+- Economic terms cannot be rewritten after valuation history exists.
+- Every action carries a runtime timestamp and operator.
+- Report fingerprints cover the exact exported content.
+
+*Endpoints: GET /api/fund-management · POST /api/fund-management/reports*
+
+## 19. 00:56 — Read the plain-language release log and draft an entry from a commit
 
 **Tab:** What's New · **1 minutes**
 
@@ -410,9 +432,9 @@ Shipped changes should not hide in git history: every feature, fix, security gat
 
 *Endpoints: GET /api/whats-new · POST /api/whats-new · POST /api/whats-new/from-commits*
 
-## 19. 00:57 — Prove the books, and the reporting registers, can be restored
+## 20. 00:57 — Prove the books, and the reporting registers, can be restored
 
-**Tab:** Durability · **2 minutes**
+**Tab:** Durability · **1 minutes**
 
 A demo that cannot survive a restart is not an ERP. This seals the books into a canonical, fingerprinted snapshot and rebuilds a fresh ledger from that text — and does the same for the reporting registers: the returns, rule decisions, letters and filings are sealed together, replayed into a fresh world and checked one by one, with a hash-chained outbox proving nothing was dropped between snapshots.
 
@@ -433,7 +455,26 @@ A demo that cannot survive a restart is not an ERP. This seals the books into a 
 
 *Endpoints: GET /api/state · POST /api/state/drill · GET /api/state/registers · POST /api/state/registers/drill*
 
-## 20. 00:59 — The remainder of the hour: the fabric around the money
+## 21. 00:58 — Attach a debit card and invest everyday spare change straight into units
+
+**Tab:** Card Round-Ups · **1 minutes**
+
+Micro-investing only works when card tokenisation, spare-change rounding rules and segregated unit-linked fund dealing share one auditable pipeline — so a 4.50 purchase rounds to 5.00 and redirects 0.50 straight into fund units.
+
+**Do this**
+
+- Inspect the attached customer debit card mandate (masked PAN, SHA-256 fingerprint, CVV never stored).
+- Preview or change the round-up figure (nearest 1, 5, 10 or custom step, multiplier, monthly cap and fund weights).
+- Record a card purchase (for example 4.50) and inspect the immediate unit conversion on the policy statement.
+
+**You should see**
+
+- A 4.50 purchase with step 1 rounds to 5.00, collects 0.50 spare change and converts straight into 6-decimal fund units.
+- Every spare-change collection posts balanced double-entry journals and appears in the Unit-Linked policy statement.
+
+*Endpoints: GET /api/roundup · POST /api/roundup/cards · POST /api/roundup/settings · POST /api/roundup/purchase*
+
+## 22. 00:59 — The remainder of the hour: the fabric around the money
 
 **Tab:** Overview · **1 minutes**
 

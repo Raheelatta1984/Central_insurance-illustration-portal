@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-21T14:33:06.232Z",
+  "capturedAt": "2026-12-21T21:06:34.898Z",
   "base": "http://127.0.0.1:8787",
   "note": "Recorded from the live engine by tools/offline-record.mjs. The offline console replays these responses so the product can be demonstrated without a server. Refreshed with the guided customer journey (GET /api/journey and the whole POST /api/journey/submit sequence) on 2026-10-18T17:38:11.943Z.",
   "responses": {
@@ -31589,7 +31589,7 @@
                 "facts": [
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                  "35 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
+                  "36 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
                 ],
                 "tone": "info",
                 "curated": true
@@ -31671,7 +31671,7 @@
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                   "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                  "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                  "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
                 ],
                 "tone": "info",
                 "curated": true
@@ -31967,6 +31967,33 @@
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                   "3 funds published; 1 of them Shariah-screened."
+                ],
+                "tone": "info",
+                "curated": true
+              }
+            },
+            {
+              "id": "fund-management",
+              "label": "Fund Management",
+              "note": {
+                "id": "tab:fund-management",
+                "tab": "fund-management",
+                "tabLabel": "Fund Management",
+                "section": null,
+                "title": "Fund Management",
+                "headline": "Operate funds, publish NAV and download auditable reports",
+                "body": "The dedicated Fund Management module operates the same live NAV ledger as Funds & NAV. It provides a portfolio dashboard, exact instrument look-through, lifecycle controls, valuation revisions and period-filtered CSV or JSON reports. Economic terms are immutable once valuation history exists.",
+                "doThis": [
+                  "Select a fund and read its current status, latest valuation and audit trail.",
+                  "Create a fund with exact composition weights and an opening valuation.",
+                  "Publish market prices and NAV corrections; revisions preserve history.",
+                  "Generate and download a NAV, reconciliation, instrument, audit, performance or dashboard report."
+                ],
+                "watch": "Only internal fund-investment roles can operate this module. Customer-facing servicing and manager charge-management screens are not part of it.",
+                "facts": [
+                  "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
+                  "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
+                  "3 funds, 5 instruments and 0 lifecycle audit events; economic terms are locked after valuation history."
                 ],
                 "tone": "info",
                 "curated": true
@@ -32486,7 +32513,7 @@
                 "facts": [
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                  "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+                  "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
                 ],
                 "tone": "info",
                 "curated": true
@@ -34034,7 +34061,7 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
               ],
               "tone": "info",
               "curated": true
@@ -34057,7 +34084,7 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
               ],
               "tone": "info",
               "curated": true
@@ -34080,7 +34107,7 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
               ],
               "tone": "info",
               "curated": true
@@ -34103,7 +34130,7 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
               ],
               "tone": "info",
               "curated": true
@@ -34570,7 +34597,7 @@
             "tour": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-              "35 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
+              "36 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
             ],
             "overview": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -34589,7 +34616,7 @@
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-              "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+              "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
             ],
             "journey": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -34654,6 +34681,11 @@
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "3 funds published; 1 of them Shariah-screened."
             ],
+            "fund-management": [
+              "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
+              "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
+              "3 funds, 5 instruments and 0 lifecycle audit events; economic terms are locked after valuation history."
+            ],
             "funds-accounting": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
@@ -34677,7 +34709,7 @@
             "whats-new": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-              "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+              "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
             ],
             "warehouse": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -34756,12 +34788,687 @@
             ]
           },
           "counts": {
-            "tabs": 35,
+            "tabs": 36,
             "sections": 92,
             "curated": 92
           },
           "audit": [],
           "limitation": "The notes are written by the people who built the screens and refreshed with the engine’s own figures; they are guidance, not advice, and they never override a rule the engine enforces."
+        },
+        "fundManagement": {
+          "asOf": "2026-10-05",
+          "dashboard": {
+            "asOf": "2026-10-05",
+            "fundCount": 3,
+            "instrumentCount": 5,
+            "valuationCount": 15,
+            "pendingInstructionCount": 0,
+            "navByCurrency": [
+              {
+                "currency": "AED",
+                "fundCount": 3,
+                "total": "25,035.10 AED"
+              }
+            ],
+            "fundShares": [
+              {
+                "fundId": "FGLOBAL",
+                "fundName": "Global Growth Fund",
+                "currency": "AED",
+                "nav": "12,587.90 AED",
+                "shareBps": "5028",
+                "sharePct": "50.28%"
+              },
+              {
+                "fundId": "FBAL",
+                "fundName": "Balanced Income Fund",
+                "currency": "AED",
+                "nav": "8,010.10 AED",
+                "shareBps": "3199",
+                "sharePct": "31.99%"
+              },
+              {
+                "fundId": "TKF-EQ",
+                "fundName": "Al Khaleej Shariah Equity Fund",
+                "currency": "AED",
+                "nav": "4,437.10 AED",
+                "shareBps": "1772",
+                "sharePct": "17.72%"
+              }
+            ],
+            "alerts": [],
+            "recentActivity": []
+          },
+          "funds": [
+            {
+              "id": "FGLOBAL",
+              "name": "Global Growth Fund",
+              "currency": "AED",
+              "status": "active",
+              "pricingBasis": "single",
+              "dealingRule": {
+                "cutoff": "15:00",
+                "utcOffsetMinutes": 240,
+                "afterCutoff": "next-business-day"
+              },
+              "calendar": {
+                "weekend": [
+                  0,
+                  6
+                ],
+                "holidays": []
+              },
+              "fmcBpsAnnual": 150,
+              "benchmark": "MSCI World",
+              "shariahScreened": false,
+              "composition": [
+                {
+                  "instrumentId": "US-EQ",
+                  "weightBps": 5500,
+                  "instrumentName": "Global Equity Index Fund",
+                  "weightPct": "55.00"
+                },
+                {
+                  "instrumentId": "EMAAR",
+                  "weightBps": 2000,
+                  "instrumentName": "Emaar Properties",
+                  "weightPct": "20.00"
+                },
+                {
+                  "instrumentId": "FAB",
+                  "weightBps": 1500,
+                  "instrumentName": "First Abu Dhabi Bank",
+                  "weightPct": "15.00"
+                },
+                {
+                  "instrumentId": "SUKUK-AE",
+                  "weightBps": 1000,
+                  "instrumentName": "UAE Federal Sukuk 2030",
+                  "weightPct": "10.00"
+                }
+              ],
+              "warnings": [],
+              "latestValuation": {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "12,618.90 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,587.90 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.10627173",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              "valuationHistory": [
+                {
+                  "fundId": "FGLOBAL",
+                  "valuationDate": "2026-09-29",
+                  "grossAssets": "12,410.50 AED",
+                  "liabilities": "31.00 AED",
+                  "netAssetValue": "12,379.50 AED",
+                  "unitsInIssue": "118450.123456",
+                  "pricePerUnit": "0.10451234",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FGLOBAL",
+                  "valuationDate": "2026-09-30",
+                  "grossAssets": "12,469.00 AED",
+                  "liabilities": "31.00 AED",
+                  "netAssetValue": "12,438.00 AED",
+                  "unitsInIssue": "118450.123456",
+                  "pricePerUnit": "0.10500622",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FGLOBAL",
+                  "valuationDate": "2026-10-01",
+                  "grossAssets": "12,521.00 AED",
+                  "liabilities": "31.00 AED",
+                  "netAssetValue": "12,490.00 AED",
+                  "unitsInIssue": "118450.123456",
+                  "pricePerUnit": "0.10544522",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FGLOBAL",
+                  "valuationDate": "2026-10-02",
+                  "grossAssets": "12,580.40 AED",
+                  "liabilities": "31.00 AED",
+                  "netAssetValue": "12,549.40 AED",
+                  "unitsInIssue": "118450.123456",
+                  "pricePerUnit": "0.1059467",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FGLOBAL",
+                  "valuationDate": "2026-10-05",
+                  "grossAssets": "12,618.90 AED",
+                  "liabilities": "31.00 AED",
+                  "netAssetValue": "12,587.90 AED",
+                  "unitsInIssue": "118450.123456",
+                  "pricePerUnit": "0.10627173",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                }
+              ],
+              "performance": {
+                "fromDate": "2026-10-02",
+                "toDate": "2026-10-05",
+                "changeBps": "30",
+                "changePct": "0.30%"
+              },
+              "reconciliation": {
+                "ok": true,
+                "detail": "NAV 1258790 = units 118450.123456 x price + residual 0",
+                "nav": "12,587.90 AED",
+                "represented": "12,587.90 AED",
+                "residual": "0.00 AED",
+                "units": "118450.123456"
+              },
+              "staleDays": 0
+            },
+            {
+              "id": "FBAL",
+              "name": "Balanced Income Fund",
+              "currency": "AED",
+              "status": "active",
+              "pricingBasis": "single",
+              "dealingRule": {
+                "cutoff": "15:00",
+                "utcOffsetMinutes": 240,
+                "afterCutoff": "next-business-day"
+              },
+              "calendar": {
+                "weekend": [
+                  0,
+                  6
+                ],
+                "holidays": []
+              },
+              "fmcBpsAnnual": 110,
+              "benchmark": "30% equity / 70% sukuk",
+              "shariahScreened": false,
+              "composition": [
+                {
+                  "instrumentId": "SUKUK-AE",
+                  "weightBps": 6000,
+                  "instrumentName": "UAE Federal Sukuk 2030",
+                  "weightPct": "60.00"
+                },
+                {
+                  "instrumentId": "GLD-ETF",
+                  "weightBps": 1500,
+                  "instrumentName": "Gold ETF (physical)",
+                  "weightPct": "15.00"
+                },
+                {
+                  "instrumentId": "EMAAR",
+                  "weightBps": 1500,
+                  "instrumentName": "Emaar Properties",
+                  "weightPct": "15.00"
+                },
+                {
+                  "instrumentId": "US-EQ",
+                  "weightBps": 1000,
+                  "instrumentName": "Global Equity Index Fund",
+                  "weightPct": "10.00"
+                }
+              ],
+              "warnings": [],
+              "latestValuation": {
+                "fundId": "FBAL",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "8,032.10 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "8,010.10 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10510493",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              "valuationHistory": [
+                {
+                  "fundId": "FBAL",
+                  "valuationDate": "2026-09-29",
+                  "grossAssets": "8,001.80 AED",
+                  "liabilities": "22.00 AED",
+                  "netAssetValue": "7,979.80 AED",
+                  "unitsInIssue": "76210.5",
+                  "pricePerUnit": "0.10470735",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FBAL",
+                  "valuationDate": "2026-09-30",
+                  "grossAssets": "8,010.20 AED",
+                  "liabilities": "22.00 AED",
+                  "netAssetValue": "7,988.20 AED",
+                  "unitsInIssue": "76210.5",
+                  "pricePerUnit": "0.10481757",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FBAL",
+                  "valuationDate": "2026-10-01",
+                  "grossAssets": "8,018.60 AED",
+                  "liabilities": "22.00 AED",
+                  "netAssetValue": "7,996.60 AED",
+                  "unitsInIssue": "76210.5",
+                  "pricePerUnit": "0.10492779",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FBAL",
+                  "valuationDate": "2026-10-02",
+                  "grossAssets": "8,025.40 AED",
+                  "liabilities": "22.00 AED",
+                  "netAssetValue": "8,003.40 AED",
+                  "unitsInIssue": "76210.5",
+                  "pricePerUnit": "0.10501702",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "FBAL",
+                  "valuationDate": "2026-10-05",
+                  "grossAssets": "8,032.10 AED",
+                  "liabilities": "22.00 AED",
+                  "netAssetValue": "8,010.10 AED",
+                  "unitsInIssue": "76210.5",
+                  "pricePerUnit": "0.10510493",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                }
+              ],
+              "performance": {
+                "fromDate": "2026-10-02",
+                "toDate": "2026-10-05",
+                "changeBps": "8",
+                "changePct": "0.08%"
+              },
+              "reconciliation": {
+                "ok": true,
+                "detail": "NAV 801010 = units 76210.5 x price + residual 0",
+                "nav": "8,010.10 AED",
+                "represented": "8,010.10 AED",
+                "residual": "0.00 AED",
+                "units": "76210.5"
+              },
+              "staleDays": 0
+            },
+            {
+              "id": "TKF-EQ",
+              "name": "Al Khaleej Shariah Equity Fund",
+              "currency": "AED",
+              "status": "active",
+              "pricingBasis": "single",
+              "dealingRule": {
+                "cutoff": "15:00",
+                "utcOffsetMinutes": 240,
+                "afterCutoff": "next-business-day"
+              },
+              "calendar": {
+                "weekend": [
+                  0,
+                  6
+                ],
+                "holidays": []
+              },
+              "fmcBpsAnnual": 140,
+              "benchmark": "FTSE Shariah UAE",
+              "shariahScreened": true,
+              "composition": [
+                {
+                  "instrumentId": "EMAAR",
+                  "weightBps": 4500,
+                  "instrumentName": "Emaar Properties",
+                  "weightPct": "45.00"
+                },
+                {
+                  "instrumentId": "SUKUK-AE",
+                  "weightBps": 3500,
+                  "instrumentName": "UAE Federal Sukuk 2030",
+                  "weightPct": "35.00"
+                },
+                {
+                  "instrumentId": "GLD-ETF",
+                  "weightBps": 2000,
+                  "instrumentName": "Gold ETF (physical)",
+                  "weightPct": "20.00"
+                }
+              ],
+              "warnings": [],
+              "latestValuation": {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "4,451.10 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,437.10 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.10526865",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              "valuationHistory": [
+                {
+                  "fundId": "TKF-EQ",
+                  "valuationDate": "2026-09-29",
+                  "grossAssets": "4,421.00 AED",
+                  "liabilities": "14.00 AED",
+                  "netAssetValue": "4,407.00 AED",
+                  "unitsInIssue": "42150.25",
+                  "pricePerUnit": "0.10455454",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "TKF-EQ",
+                  "valuationDate": "2026-09-30",
+                  "grossAssets": "4,429.80 AED",
+                  "liabilities": "14.00 AED",
+                  "netAssetValue": "4,415.80 AED",
+                  "unitsInIssue": "42150.25",
+                  "pricePerUnit": "0.10476331",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "TKF-EQ",
+                  "valuationDate": "2026-10-01",
+                  "grossAssets": "4,439.10 AED",
+                  "liabilities": "14.00 AED",
+                  "netAssetValue": "4,425.10 AED",
+                  "unitsInIssue": "42150.25",
+                  "pricePerUnit": "0.10498395",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "TKF-EQ",
+                  "valuationDate": "2026-10-02",
+                  "grossAssets": "4,446.20 AED",
+                  "liabilities": "14.00 AED",
+                  "netAssetValue": "4,432.20 AED",
+                  "unitsInIssue": "42150.25",
+                  "pricePerUnit": "0.1051524",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                },
+                {
+                  "fundId": "TKF-EQ",
+                  "valuationDate": "2026-10-05",
+                  "grossAssets": "4,451.10 AED",
+                  "liabilities": "14.00 AED",
+                  "netAssetValue": "4,437.10 AED",
+                  "unitsInIssue": "42150.25",
+                  "pricePerUnit": "0.10526865",
+                  "residual": "0.00 AED",
+                  "source": "administrator file (fmc accrued)",
+                  "publishedAt": "2026-10-20T00:00:00.000Z"
+                }
+              ],
+              "performance": {
+                "fromDate": "2026-10-02",
+                "toDate": "2026-10-05",
+                "changeBps": "11",
+                "changePct": "0.11%"
+              },
+              "reconciliation": {
+                "ok": true,
+                "detail": "NAV 443710 = units 42150.25 x price + residual 0",
+                "nav": "4,437.10 AED",
+                "represented": "4,437.10 AED",
+                "residual": "0.00 AED",
+                "units": "42150.25"
+              },
+              "staleDays": 0
+            }
+          ],
+          "instruments": [
+            {
+              "id": "EMAAR",
+              "name": "Emaar Properties",
+              "assetClass": "equity",
+              "isin": "AEE000301011",
+              "shariahScreened": true,
+              "latestPrice": {
+                "instrumentId": "EMAAR",
+                "asOf": "2026-10-05",
+                "price": 8.61,
+                "currency": "AED"
+              }
+            },
+            {
+              "id": "FAB",
+              "name": "First Abu Dhabi Bank",
+              "assetClass": "equity",
+              "isin": "AEE000801020",
+              "shariahScreened": false,
+              "latestPrice": {
+                "instrumentId": "FAB",
+                "asOf": "2026-10-05",
+                "price": 13.44,
+                "currency": "AED"
+              }
+            },
+            {
+              "id": "SUKUK-AE",
+              "name": "UAE Federal Sukuk 2030",
+              "assetClass": "sukuk",
+              "shariahScreened": true,
+              "latestPrice": {
+                "instrumentId": "SUKUK-AE",
+                "asOf": "2026-10-05",
+                "price": 103.43,
+                "currency": "AED"
+              }
+            },
+            {
+              "id": "GLD-ETF",
+              "name": "Gold ETF (physical)",
+              "assetClass": "commodity",
+              "shariahScreened": true,
+              "latestPrice": {
+                "instrumentId": "GLD-ETF",
+                "asOf": "2026-10-05",
+                "price": 94.43,
+                "currency": "AED"
+              }
+            },
+            {
+              "id": "US-EQ",
+              "name": "Global Equity Index Fund",
+              "assetClass": "equity",
+              "isin": "IE00B4L5Y983",
+              "shariahScreened": false,
+              "latestPrice": {
+                "instrumentId": "US-EQ",
+                "asOf": "2026-10-05",
+                "price": 80.64,
+                "currency": "AED"
+              }
+            }
+          ],
+          "marketPrices": [
+            {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-09-29",
+              "price": 8.23,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-09-30",
+              "price": 8.33,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-10-01",
+              "price": 8.42,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-10-02",
+              "price": 8.51,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-10-05",
+              "price": 8.61,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "FAB",
+              "asOf": "2026-09-29",
+              "price": 12.86,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "FAB",
+              "asOf": "2026-09-30",
+              "price": 13.01,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "FAB",
+              "asOf": "2026-10-01",
+              "price": 13.15,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "FAB",
+              "asOf": "2026-10-02",
+              "price": 13.29,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "FAB",
+              "asOf": "2026-10-05",
+              "price": 13.44,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-09-29",
+              "price": 90.37,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-09-30",
+              "price": 91.38,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-10-01",
+              "price": 92.4,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-10-02",
+              "price": 93.42,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-10-05",
+              "price": 94.43,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-09-29",
+              "price": 98.97,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-09-30",
+              "price": 100.09,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-10-01",
+              "price": 101.2,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-10-02",
+              "price": 102.31,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-10-05",
+              "price": 103.43,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-09-29",
+              "price": 77.16,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-09-30",
+              "price": 78.03,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-10-01",
+              "price": 78.9,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-10-02",
+              "price": 79.77,
+              "currency": "AED"
+            },
+            {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-10-05",
+              "price": 80.64,
+              "currency": "AED"
+            }
+          ],
+          "pendingInstructions": [],
+          "audit": [],
+          "limitations": "In-memory Fund Management registry over the demo NAV engine. Valuation publication does not allocate customer instructions; NAV-cycle execution remains a separate controlled operation. This is not durable database or cross-process atomicity."
         },
         "fundsAccounting": {
           "configs": [
@@ -37526,6 +38233,18 @@
               "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/54"
             },
             {
+              "id": "WN-0015",
+              "at": "2026-12-21",
+              "title": "Dedicated Fund Management operations, dashboards and reports",
+              "category": "feature",
+              "source": "Fund Management module · 2026-12-21",
+              "area": "Fund Management",
+              "risk": "medium",
+              "why": "Fund operators needed one controlled workspace for fund setup, instrument prices, NAV publication, ownership look-through and auditable reporting without losing the existing NAV ledger or customer servicing boundaries.",
+              "what": "Added a role-gated Fund Management tab and API over the same NavEngine: fund creation and descriptive updates, lifecycle status and audit history, market prices, valuation revisions, exact instrument look-through, portfolio dashboards, performance and period-filtered CSV/JSON reports with content fingerprints. Economic terms are locked after valuation history exists; customer instruction allocation and charge management remain separate.",
+              "whatYouNeedToDo": "Open Fund Management with a fund-investment or fund-configuration role. Use the dashboard and reports to review valuations, then publish prices or NAV corrections through the operator forms. Do not treat this in-memory demo registry as durable or cross-process atomic storage."
+            },
+            {
               "id": "WN-PR-50",
               "at": "2026-11-06",
               "title": "Add filtered unit-linked statement movement totals",
@@ -37786,8 +38505,8 @@
           ],
           "categories": [
             "improvement",
-            "security",
             "feature",
+            "security",
             "fix",
             "data"
           ],
@@ -39948,6 +40667,40 @@
               ]
             },
             {
+              "tabId": "fund-management",
+              "label": "Fund Management",
+              "sections": [
+                {
+                  "id": "fund-dashboard",
+                  "label": "Fund Dashboard, NAV History & Lifecycle Audit",
+                  "subSections": [
+                    {
+                      "id": "fund-overview",
+                      "label": "Portfolio Dashboard & Ownership Look-Through"
+                    },
+                    {
+                      "id": "fund-revisions",
+                      "label": "NAV Revisions, Reconciliation & Performance"
+                    }
+                  ]
+                },
+                {
+                  "id": "fund-operations",
+                  "label": "Fund Setup, Instruments, Prices & Reports",
+                  "subSections": [
+                    {
+                      "id": "fund-lifecycle",
+                      "label": "Fund Creation & Lifecycle Controls"
+                    },
+                    {
+                      "id": "fund-reports",
+                      "label": "CSV/JSON Reports & Audit Exports"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
               "tabId": "funds-accounting",
               "label": "Funds accounting",
               "sections": [
@@ -40459,6 +41212,7 @@
                 "decisions",
                 "cover",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -40496,6 +41250,7 @@
                 "decisions",
                 "cover",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -40534,6 +41289,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "full",
@@ -40599,6 +41355,8 @@
                 "decisions:switch-withdrawal": "full",
                 "cover:micro-segments": "full",
                 "funds:nav-pricing": "full",
+                "fund-management:fund-dashboard": "full",
+                "fund-management:fund-operations": "full",
                 "funds-accounting:accounting-standards": "full",
                 "super-funds:super-admin": "full",
                 "warehouse:warehouse-exports": "full",
@@ -40722,6 +41480,10 @@
                 "cover:micro-segments:daily-statement": "full",
                 "funds:nav-pricing:nav-entry": "full",
                 "funds:nav-pricing:fund-rules": "full",
+                "fund-management:fund-dashboard:fund-overview": "full",
+                "fund-management:fund-dashboard:fund-revisions": "full",
+                "fund-management:fund-operations:fund-lifecycle": "full",
+                "fund-management:fund-operations:fund-reports": "full",
                 "funds-accounting:accounting-standards:account-mappings": "full",
                 "funds-accounting:accounting-standards:voucher-posting": "full",
                 "super-funds:super-admin:member-accounts": "full",
@@ -40810,6 +41572,8 @@
                 "decisions:switch-withdrawal": "full",
                 "cover:micro-segments": "full",
                 "funds:nav-pricing": "full",
+                "fund-management:fund-dashboard": "full",
+                "fund-management:fund-operations": "full",
                 "funds-accounting:accounting-standards": "full",
                 "super-funds:super-admin": "full",
                 "warehouse:warehouse-exports": "full",
@@ -40933,6 +41697,10 @@
                 "cover:micro-segments:daily-statement": "full",
                 "funds:nav-pricing:nav-entry": "full",
                 "funds:nav-pricing:fund-rules": "full",
+                "fund-management:fund-dashboard:fund-overview": "full",
+                "fund-management:fund-dashboard:fund-revisions": "full",
+                "fund-management:fund-operations:fund-lifecycle": "full",
+                "fund-management:fund-operations:fund-reports": "full",
                 "funds-accounting:accounting-standards:account-mappings": "full",
                 "funds-accounting:accounting-standards:voucher-posting": "full",
                 "super-funds:super-admin:member-accounts": "full",
@@ -41066,6 +41834,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -41175,6 +41944,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41271,6 +42041,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41367,6 +42138,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41463,6 +42235,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41559,6 +42332,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41666,6 +42440,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41766,6 +42541,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -41871,6 +42647,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -41968,6 +42745,7 @@
                 "decisions": "read",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42070,6 +42848,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42163,6 +42942,7 @@
                 "decisions": "none",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42266,6 +43046,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42363,6 +43144,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42467,6 +43249,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42560,6 +43343,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -42660,6 +43444,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -42762,6 +43547,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -42827,12 +43613,14 @@
                 "master",
                 "policyholder",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
               ],
               "fullTabs": [
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds"
               ],
@@ -42858,6 +43646,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "none",
@@ -42959,6 +43748,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "full",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -43069,6 +43859,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "full",
                 "super-funds": "read",
                 "warehouse": "full",
@@ -43172,6 +43963,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "read",
                 "warehouse": "full",
@@ -43242,6 +44034,7 @@
                 "policyholder",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
@@ -43249,6 +44042,7 @@
               "fullTabs": [
                 "decisions",
                 "funds",
+                "fund-management",
                 "super-funds"
               ],
               "readTabs": [
@@ -43273,6 +44067,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "read",
                 "super-funds": "full",
                 "warehouse": "none",
@@ -43339,6 +44134,7 @@
                 "policyholder",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -43350,6 +44146,7 @@
                 "overview",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
@@ -43376,6 +44173,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "read",
@@ -43472,6 +44270,7 @@
                 "decisions": "full",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -43576,6 +44375,7 @@
                 "decisions": "full",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -43682,6 +44482,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -43791,6 +44592,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -43887,6 +44689,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -43989,6 +44792,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44098,6 +44902,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -44189,6 +44994,7 @@
                 "decisions": "none",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44296,6 +45102,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -44402,6 +45209,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "full",
@@ -44491,6 +45299,7 @@
                 "decisions": "read",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44589,6 +45398,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44682,6 +45492,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44779,6 +45590,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -44875,6 +45687,7 @@
                 "decisions",
                 "cover",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -44912,6 +45725,7 @@
                 "decisions",
                 "cover",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -44950,6 +45764,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "full",
@@ -45015,6 +45830,8 @@
                 "decisions:switch-withdrawal": "full",
                 "cover:micro-segments": "full",
                 "funds:nav-pricing": "full",
+                "fund-management:fund-dashboard": "full",
+                "fund-management:fund-operations": "full",
                 "funds-accounting:accounting-standards": "full",
                 "super-funds:super-admin": "full",
                 "warehouse:warehouse-exports": "full",
@@ -45138,6 +45955,10 @@
                 "cover:micro-segments:daily-statement": "full",
                 "funds:nav-pricing:nav-entry": "full",
                 "funds:nav-pricing:fund-rules": "full",
+                "fund-management:fund-dashboard:fund-overview": "full",
+                "fund-management:fund-dashboard:fund-revisions": "full",
+                "fund-management:fund-operations:fund-lifecycle": "full",
+                "fund-management:fund-operations:fund-reports": "full",
                 "funds-accounting:accounting-standards:account-mappings": "full",
                 "funds-accounting:accounting-standards:voucher-posting": "full",
                 "super-funds:super-admin:member-accounts": "full",
@@ -45226,6 +46047,8 @@
                 "decisions:switch-withdrawal": "full",
                 "cover:micro-segments": "full",
                 "funds:nav-pricing": "full",
+                "fund-management:fund-dashboard": "full",
+                "fund-management:fund-operations": "full",
                 "funds-accounting:accounting-standards": "full",
                 "super-funds:super-admin": "full",
                 "warehouse:warehouse-exports": "full",
@@ -45349,6 +46172,10 @@
                 "cover:micro-segments:daily-statement": "full",
                 "funds:nav-pricing:nav-entry": "full",
                 "funds:nav-pricing:fund-rules": "full",
+                "fund-management:fund-dashboard:fund-overview": "full",
+                "fund-management:fund-dashboard:fund-revisions": "full",
+                "fund-management:fund-operations:fund-lifecycle": "full",
+                "fund-management:fund-operations:fund-reports": "full",
                 "funds-accounting:accounting-standards:account-mappings": "full",
                 "funds-accounting:accounting-standards:voucher-posting": "full",
                 "super-funds:super-admin:member-accounts": "full",
@@ -45482,6 +46309,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -45591,6 +46419,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -45687,6 +46516,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -45783,6 +46613,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -45879,6 +46710,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -45975,6 +46807,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46082,6 +46915,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46182,6 +47016,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46287,6 +47122,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -46384,6 +47220,7 @@
                 "decisions": "read",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46486,6 +47323,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46579,6 +47417,7 @@
                 "decisions": "none",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46682,6 +47521,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46779,6 +47619,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46883,6 +47724,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -46976,6 +47818,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -47076,6 +47919,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -47178,6 +48022,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -47243,12 +48088,14 @@
                 "master",
                 "policyholder",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
               ],
               "fullTabs": [
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds"
               ],
@@ -47274,6 +48121,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "none",
@@ -47375,6 +48223,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "full",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -47485,6 +48334,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "full",
                 "super-funds": "read",
                 "warehouse": "full",
@@ -47588,6 +48438,7 @@
                 "decisions": "none",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "read",
                 "super-funds": "read",
                 "warehouse": "full",
@@ -47658,6 +48509,7 @@
                 "policyholder",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
@@ -47665,6 +48517,7 @@
               "fullTabs": [
                 "decisions",
                 "funds",
+                "fund-management",
                 "super-funds"
               ],
               "readTabs": [
@@ -47689,6 +48542,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "read",
                 "super-funds": "full",
                 "warehouse": "none",
@@ -47755,6 +48609,7 @@
                 "policyholder",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "warehouse",
@@ -47766,6 +48621,7 @@
                 "overview",
                 "decisions",
                 "funds",
+                "fund-management",
                 "funds-accounting",
                 "super-funds",
                 "takaful"
@@ -47792,6 +48648,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "full",
+                "fund-management": "full",
                 "funds-accounting": "full",
                 "super-funds": "full",
                 "warehouse": "read",
@@ -47888,6 +48745,7 @@
                 "decisions": "full",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -47992,6 +48850,7 @@
                 "decisions": "full",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -48098,6 +48957,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -48207,6 +49067,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -48303,6 +49164,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -48405,6 +49267,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -48514,6 +49377,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -48605,6 +49469,7 @@
                 "decisions": "none",
                 "cover": "read",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -48712,6 +49577,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "read",
@@ -48818,6 +49684,7 @@
                 "decisions": "full",
                 "cover": "none",
                 "funds": "read",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "full",
@@ -48907,6 +49774,7 @@
                 "decisions": "read",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -49005,6 +49873,7 @@
                 "decisions": "full",
                 "cover": "full",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -49098,6 +49967,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -49195,6 +50065,7 @@
                 "decisions": "read",
                 "cover": "none",
                 "funds": "none",
+                "fund-management": "none",
                 "funds-accounting": "none",
                 "super-funds": "none",
                 "warehouse": "none",
@@ -65819,6 +66690,18 @@
             "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/54"
           },
           {
+            "id": "WN-0015",
+            "at": "2026-12-21",
+            "title": "Dedicated Fund Management operations, dashboards and reports",
+            "category": "feature",
+            "source": "Fund Management module · 2026-12-21",
+            "area": "Fund Management",
+            "risk": "medium",
+            "why": "Fund operators needed one controlled workspace for fund setup, instrument prices, NAV publication, ownership look-through and auditable reporting without losing the existing NAV ledger or customer servicing boundaries.",
+            "what": "Added a role-gated Fund Management tab and API over the same NavEngine: fund creation and descriptive updates, lifecycle status and audit history, market prices, valuation revisions, exact instrument look-through, portfolio dashboards, performance and period-filtered CSV/JSON reports with content fingerprints. Economic terms are locked after valuation history exists; customer instruction allocation and charge management remain separate.",
+            "whatYouNeedToDo": "Open Fund Management with a fund-investment or fund-configuration role. Use the dashboard and reports to review valuations, then publish prices or NAV corrections through the operator forms. Do not treat this in-memory demo registry as durable or cross-process atomic storage."
+          },
+          {
             "id": "WN-PR-50",
             "at": "2026-11-06",
             "title": "Add filtered unit-linked statement movement totals",
@@ -66079,8 +66962,8 @@
         ],
         "categories": [
           "improvement",
-          "security",
           "feature",
+          "security",
           "fix",
           "data"
         ],
@@ -67922,7 +68805,7 @@
               "facts": [
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                "35 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
+                "36 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
               ],
               "tone": "info",
               "curated": true
@@ -68004,7 +68887,7 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-                "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+                "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
               ],
               "tone": "info",
               "curated": true
@@ -68300,6 +69183,33 @@
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
                 "3 funds published; 1 of them Shariah-screened."
+              ],
+              "tone": "info",
+              "curated": true
+            }
+          },
+          {
+            "id": "fund-management",
+            "label": "Fund Management",
+            "note": {
+              "id": "tab:fund-management",
+              "tab": "fund-management",
+              "tabLabel": "Fund Management",
+              "section": null,
+              "title": "Fund Management",
+              "headline": "Operate funds, publish NAV and download auditable reports",
+              "body": "The dedicated Fund Management module operates the same live NAV ledger as Funds & NAV. It provides a portfolio dashboard, exact instrument look-through, lifecycle controls, valuation revisions and period-filtered CSV or JSON reports. Economic terms are immutable once valuation history exists.",
+              "doThis": [
+                "Select a fund and read its current status, latest valuation and audit trail.",
+                "Create a fund with exact composition weights and an opening valuation.",
+                "Publish market prices and NAV corrections; revisions preserve history.",
+                "Generate and download a NAV, reconciliation, instrument, audit, performance or dashboard report."
+              ],
+              "watch": "Only internal fund-investment roles can operate this module. Customer-facing servicing and manager charge-management screens are not part of it.",
+              "facts": [
+                "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
+                "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
+                "3 funds, 5 instruments and 0 lifecycle audit events; economic terms are locked after valuation history."
               ],
               "tone": "info",
               "curated": true
@@ -68819,7 +69729,7 @@
               "facts": [
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+                "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
               ],
               "tone": "info",
               "curated": true
@@ -70367,7 +71277,7 @@
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-              "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+              "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
             ],
             "tone": "info",
             "curated": true
@@ -70390,7 +71300,7 @@
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-              "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+              "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
             ],
             "tone": "info",
             "curated": true
@@ -70413,7 +71323,7 @@
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-              "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+              "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
             ],
             "tone": "info",
             "curated": true
@@ -70436,7 +71346,7 @@
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
               "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-              "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+              "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
             ],
             "tone": "info",
             "curated": true
@@ -70903,7 +71813,7 @@
           "tour": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-            "35 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
+            "36 screens in the console; the tour is written to cover the money-moving ones in exactly sixty minutes."
           ],
           "overview": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -70922,7 +71832,7 @@
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
             "39 roles across 4 authority tiers (22 officer, 7 supervisor, 9 manager, 1 executive); active role: Administration.",
-            "35 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
+            "36 tabs in the visibility tree; roles are templates, not user logins — user accounts and credentials will reference a role id later."
           ],
           "journey": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -70987,6 +71897,11 @@
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
             "3 funds published; 1 of them Shariah-screened."
           ],
+          "fund-management": [
+            "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
+            "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
+            "3 funds, 5 instruments and 0 lifecycle audit events; economic terms are locked after valuation history."
+          ],
           "funds-accounting": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
@@ -71010,7 +71925,7 @@
           "whats-new": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-            "21 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+            "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
           ],
           "warehouse": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -71089,7 +72004,7 @@
           ]
         },
         "counts": {
-          "tabs": 35,
+          "tabs": 36,
           "sections": 92,
           "curated": 92
         },
@@ -74573,6 +75488,40 @@
             ]
           },
           {
+            "tabId": "fund-management",
+            "label": "Fund Management",
+            "sections": [
+              {
+                "id": "fund-dashboard",
+                "label": "Fund Dashboard, NAV History & Lifecycle Audit",
+                "subSections": [
+                  {
+                    "id": "fund-overview",
+                    "label": "Portfolio Dashboard & Ownership Look-Through"
+                  },
+                  {
+                    "id": "fund-revisions",
+                    "label": "NAV Revisions, Reconciliation & Performance"
+                  }
+                ]
+              },
+              {
+                "id": "fund-operations",
+                "label": "Fund Setup, Instruments, Prices & Reports",
+                "subSections": [
+                  {
+                    "id": "fund-lifecycle",
+                    "label": "Fund Creation & Lifecycle Controls"
+                  },
+                  {
+                    "id": "fund-reports",
+                    "label": "CSV/JSON Reports & Audit Exports"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "tabId": "funds-accounting",
             "label": "Funds accounting",
             "sections": [
@@ -75084,6 +76033,7 @@
               "decisions",
               "cover",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -75121,6 +76071,7 @@
               "decisions",
               "cover",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -75159,6 +76110,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "full",
@@ -75224,6 +76176,8 @@
               "decisions:switch-withdrawal": "full",
               "cover:micro-segments": "full",
               "funds:nav-pricing": "full",
+              "fund-management:fund-dashboard": "full",
+              "fund-management:fund-operations": "full",
               "funds-accounting:accounting-standards": "full",
               "super-funds:super-admin": "full",
               "warehouse:warehouse-exports": "full",
@@ -75347,6 +76301,10 @@
               "cover:micro-segments:daily-statement": "full",
               "funds:nav-pricing:nav-entry": "full",
               "funds:nav-pricing:fund-rules": "full",
+              "fund-management:fund-dashboard:fund-overview": "full",
+              "fund-management:fund-dashboard:fund-revisions": "full",
+              "fund-management:fund-operations:fund-lifecycle": "full",
+              "fund-management:fund-operations:fund-reports": "full",
               "funds-accounting:accounting-standards:account-mappings": "full",
               "funds-accounting:accounting-standards:voucher-posting": "full",
               "super-funds:super-admin:member-accounts": "full",
@@ -75435,6 +76393,8 @@
               "decisions:switch-withdrawal": "full",
               "cover:micro-segments": "full",
               "funds:nav-pricing": "full",
+              "fund-management:fund-dashboard": "full",
+              "fund-management:fund-operations": "full",
               "funds-accounting:accounting-standards": "full",
               "super-funds:super-admin": "full",
               "warehouse:warehouse-exports": "full",
@@ -75558,6 +76518,10 @@
               "cover:micro-segments:daily-statement": "full",
               "funds:nav-pricing:nav-entry": "full",
               "funds:nav-pricing:fund-rules": "full",
+              "fund-management:fund-dashboard:fund-overview": "full",
+              "fund-management:fund-dashboard:fund-revisions": "full",
+              "fund-management:fund-operations:fund-lifecycle": "full",
+              "fund-management:fund-operations:fund-reports": "full",
               "funds-accounting:accounting-standards:account-mappings": "full",
               "funds-accounting:accounting-standards:voucher-posting": "full",
               "super-funds:super-admin:member-accounts": "full",
@@ -75691,6 +76655,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -75800,6 +76765,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -75896,6 +76862,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -75992,6 +76959,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76088,6 +77056,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76184,6 +77153,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76291,6 +77261,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76391,6 +77362,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76496,6 +77468,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -76593,6 +77566,7 @@
               "decisions": "read",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76695,6 +77669,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76788,6 +77763,7 @@
               "decisions": "none",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76891,6 +77867,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -76988,6 +77965,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "none",
               "warehouse": "none",
@@ -77092,6 +78070,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "none",
               "warehouse": "none",
@@ -77185,6 +78164,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -77285,6 +78265,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -77387,6 +78368,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -77452,12 +78434,14 @@
               "master",
               "policyholder",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
             ],
             "fullTabs": [
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds"
             ],
@@ -77483,6 +78467,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "none",
@@ -77584,6 +78569,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "full",
               "super-funds": "none",
               "warehouse": "read",
@@ -77694,6 +78680,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "full",
               "super-funds": "read",
               "warehouse": "full",
@@ -77797,6 +78784,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "read",
               "warehouse": "full",
@@ -77867,6 +78855,7 @@
               "policyholder",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
@@ -77874,6 +78863,7 @@
             "fullTabs": [
               "decisions",
               "funds",
+              "fund-management",
               "super-funds"
             ],
             "readTabs": [
@@ -77898,6 +78888,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "read",
               "super-funds": "full",
               "warehouse": "none",
@@ -77964,6 +78955,7 @@
               "policyholder",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -77975,6 +78967,7 @@
               "overview",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
@@ -78001,6 +78994,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "read",
@@ -78097,6 +79091,7 @@
               "decisions": "full",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78201,6 +79196,7 @@
               "decisions": "full",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78307,6 +79303,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78416,6 +79413,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -78512,6 +79510,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78614,6 +79613,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78723,6 +79723,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -78814,6 +79815,7 @@
               "decisions": "none",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -78921,6 +79923,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -79027,6 +80030,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "full",
@@ -79116,6 +80120,7 @@
               "decisions": "read",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -79214,6 +80219,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -79307,6 +80313,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -79404,6 +80411,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -79500,6 +80508,7 @@
               "decisions",
               "cover",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -79537,6 +80546,7 @@
               "decisions",
               "cover",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -79575,6 +80585,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "full",
@@ -79640,6 +80651,8 @@
               "decisions:switch-withdrawal": "full",
               "cover:micro-segments": "full",
               "funds:nav-pricing": "full",
+              "fund-management:fund-dashboard": "full",
+              "fund-management:fund-operations": "full",
               "funds-accounting:accounting-standards": "full",
               "super-funds:super-admin": "full",
               "warehouse:warehouse-exports": "full",
@@ -79763,6 +80776,10 @@
               "cover:micro-segments:daily-statement": "full",
               "funds:nav-pricing:nav-entry": "full",
               "funds:nav-pricing:fund-rules": "full",
+              "fund-management:fund-dashboard:fund-overview": "full",
+              "fund-management:fund-dashboard:fund-revisions": "full",
+              "fund-management:fund-operations:fund-lifecycle": "full",
+              "fund-management:fund-operations:fund-reports": "full",
               "funds-accounting:accounting-standards:account-mappings": "full",
               "funds-accounting:accounting-standards:voucher-posting": "full",
               "super-funds:super-admin:member-accounts": "full",
@@ -79851,6 +80868,8 @@
               "decisions:switch-withdrawal": "full",
               "cover:micro-segments": "full",
               "funds:nav-pricing": "full",
+              "fund-management:fund-dashboard": "full",
+              "fund-management:fund-operations": "full",
               "funds-accounting:accounting-standards": "full",
               "super-funds:super-admin": "full",
               "warehouse:warehouse-exports": "full",
@@ -79974,6 +80993,10 @@
               "cover:micro-segments:daily-statement": "full",
               "funds:nav-pricing:nav-entry": "full",
               "funds:nav-pricing:fund-rules": "full",
+              "fund-management:fund-dashboard:fund-overview": "full",
+              "fund-management:fund-dashboard:fund-revisions": "full",
+              "fund-management:fund-operations:fund-lifecycle": "full",
+              "fund-management:fund-operations:fund-reports": "full",
               "funds-accounting:accounting-standards:account-mappings": "full",
               "funds-accounting:accounting-standards:voucher-posting": "full",
               "super-funds:super-admin:member-accounts": "full",
@@ -80107,6 +81130,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -80216,6 +81240,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80312,6 +81337,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80408,6 +81434,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80504,6 +81531,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80600,6 +81628,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80707,6 +81736,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80807,6 +81837,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -80912,6 +81943,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -81009,6 +82041,7 @@
               "decisions": "read",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -81111,6 +82144,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -81204,6 +82238,7 @@
               "decisions": "none",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -81307,6 +82342,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -81404,6 +82440,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "none",
               "warehouse": "none",
@@ -81508,6 +82545,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "none",
               "warehouse": "none",
@@ -81601,6 +82639,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -81701,6 +82740,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -81803,6 +82843,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -81868,12 +82909,14 @@
               "master",
               "policyholder",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
             ],
             "fullTabs": [
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds"
             ],
@@ -81899,6 +82942,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "none",
@@ -82000,6 +83044,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "full",
               "super-funds": "none",
               "warehouse": "read",
@@ -82110,6 +83155,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "full",
               "super-funds": "read",
               "warehouse": "full",
@@ -82213,6 +83259,7 @@
               "decisions": "none",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "read",
               "super-funds": "read",
               "warehouse": "full",
@@ -82283,6 +83330,7 @@
               "policyholder",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
@@ -82290,6 +83338,7 @@
             "fullTabs": [
               "decisions",
               "funds",
+              "fund-management",
               "super-funds"
             ],
             "readTabs": [
@@ -82314,6 +83363,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "read",
               "super-funds": "full",
               "warehouse": "none",
@@ -82380,6 +83430,7 @@
               "policyholder",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "warehouse",
@@ -82391,6 +83442,7 @@
               "overview",
               "decisions",
               "funds",
+              "fund-management",
               "funds-accounting",
               "super-funds",
               "takaful"
@@ -82417,6 +83469,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "full",
+              "fund-management": "full",
               "funds-accounting": "full",
               "super-funds": "full",
               "warehouse": "read",
@@ -82513,6 +83566,7 @@
               "decisions": "full",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -82617,6 +83671,7 @@
               "decisions": "full",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -82723,6 +83778,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -82832,6 +83888,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -82928,6 +83985,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83030,6 +84088,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83139,6 +84198,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -83230,6 +84290,7 @@
               "decisions": "none",
               "cover": "read",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83337,6 +84398,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "read",
@@ -83443,6 +84505,7 @@
               "decisions": "full",
               "cover": "none",
               "funds": "read",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "full",
@@ -83532,6 +84595,7 @@
               "decisions": "read",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83630,6 +84694,7 @@
               "decisions": "full",
               "cover": "full",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83723,6 +84788,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -83820,6 +84886,7 @@
               "decisions": "read",
               "cover": "none",
               "funds": "none",
+              "fund-management": "none",
               "funds-accounting": "none",
               "super-funds": "none",
               "warehouse": "none",
@@ -86572,6 +87639,684 @@
           ]
         }
       ]
+    },
+    "GET /api/fund-management": {
+      "status": 200,
+      "body": {
+        "asOf": "2026-10-05",
+        "dashboard": {
+          "asOf": "2026-10-05",
+          "fundCount": 3,
+          "instrumentCount": 5,
+          "valuationCount": 15,
+          "pendingInstructionCount": 0,
+          "navByCurrency": [
+            {
+              "currency": "AED",
+              "fundCount": 3,
+              "total": "25,035.10 AED"
+            }
+          ],
+          "fundShares": [
+            {
+              "fundId": "FGLOBAL",
+              "fundName": "Global Growth Fund",
+              "currency": "AED",
+              "nav": "12,587.90 AED",
+              "shareBps": "5028",
+              "sharePct": "50.28%"
+            },
+            {
+              "fundId": "FBAL",
+              "fundName": "Balanced Income Fund",
+              "currency": "AED",
+              "nav": "8,010.10 AED",
+              "shareBps": "3199",
+              "sharePct": "31.99%"
+            },
+            {
+              "fundId": "TKF-EQ",
+              "fundName": "Al Khaleej Shariah Equity Fund",
+              "currency": "AED",
+              "nav": "4,437.10 AED",
+              "shareBps": "1772",
+              "sharePct": "17.72%"
+            }
+          ],
+          "alerts": [],
+          "recentActivity": []
+        },
+        "funds": [
+          {
+            "id": "FGLOBAL",
+            "name": "Global Growth Fund",
+            "currency": "AED",
+            "status": "active",
+            "pricingBasis": "single",
+            "dealingRule": {
+              "cutoff": "15:00",
+              "utcOffsetMinutes": 240,
+              "afterCutoff": "next-business-day"
+            },
+            "calendar": {
+              "weekend": [
+                0,
+                6
+              ],
+              "holidays": []
+            },
+            "fmcBpsAnnual": 150,
+            "benchmark": "MSCI World",
+            "shariahScreened": false,
+            "composition": [
+              {
+                "instrumentId": "US-EQ",
+                "weightBps": 5500,
+                "instrumentName": "Global Equity Index Fund",
+                "weightPct": "55.00"
+              },
+              {
+                "instrumentId": "EMAAR",
+                "weightBps": 2000,
+                "instrumentName": "Emaar Properties",
+                "weightPct": "20.00"
+              },
+              {
+                "instrumentId": "FAB",
+                "weightBps": 1500,
+                "instrumentName": "First Abu Dhabi Bank",
+                "weightPct": "15.00"
+              },
+              {
+                "instrumentId": "SUKUK-AE",
+                "weightBps": 1000,
+                "instrumentName": "UAE Federal Sukuk 2030",
+                "weightPct": "10.00"
+              }
+            ],
+            "warnings": [],
+            "latestValuation": {
+              "fundId": "FGLOBAL",
+              "valuationDate": "2026-10-05",
+              "grossAssets": "12,618.90 AED",
+              "liabilities": "31.00 AED",
+              "netAssetValue": "12,587.90 AED",
+              "unitsInIssue": "118450.123456",
+              "pricePerUnit": "0.10627173",
+              "residual": "0.00 AED",
+              "source": "administrator file (fmc accrued)",
+              "publishedAt": "2026-10-20T00:00:00.000Z"
+            },
+            "valuationHistory": [
+              {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-09-29",
+                "grossAssets": "12,410.50 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,379.50 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.10451234",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-09-30",
+                "grossAssets": "12,469.00 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,438.00 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.10500622",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-10-01",
+                "grossAssets": "12,521.00 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,490.00 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.10544522",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-10-02",
+                "grossAssets": "12,580.40 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,549.40 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.1059467",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FGLOBAL",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "12,618.90 AED",
+                "liabilities": "31.00 AED",
+                "netAssetValue": "12,587.90 AED",
+                "unitsInIssue": "118450.123456",
+                "pricePerUnit": "0.10627173",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              }
+            ],
+            "performance": {
+              "fromDate": "2026-10-02",
+              "toDate": "2026-10-05",
+              "changeBps": "30",
+              "changePct": "0.30%"
+            },
+            "reconciliation": {
+              "ok": true,
+              "detail": "NAV 1258790 = units 118450.123456 x price + residual 0",
+              "nav": "12,587.90 AED",
+              "represented": "12,587.90 AED",
+              "residual": "0.00 AED",
+              "units": "118450.123456"
+            },
+            "staleDays": 0
+          },
+          {
+            "id": "FBAL",
+            "name": "Balanced Income Fund",
+            "currency": "AED",
+            "status": "active",
+            "pricingBasis": "single",
+            "dealingRule": {
+              "cutoff": "15:00",
+              "utcOffsetMinutes": 240,
+              "afterCutoff": "next-business-day"
+            },
+            "calendar": {
+              "weekend": [
+                0,
+                6
+              ],
+              "holidays": []
+            },
+            "fmcBpsAnnual": 110,
+            "benchmark": "30% equity / 70% sukuk",
+            "shariahScreened": false,
+            "composition": [
+              {
+                "instrumentId": "SUKUK-AE",
+                "weightBps": 6000,
+                "instrumentName": "UAE Federal Sukuk 2030",
+                "weightPct": "60.00"
+              },
+              {
+                "instrumentId": "GLD-ETF",
+                "weightBps": 1500,
+                "instrumentName": "Gold ETF (physical)",
+                "weightPct": "15.00"
+              },
+              {
+                "instrumentId": "EMAAR",
+                "weightBps": 1500,
+                "instrumentName": "Emaar Properties",
+                "weightPct": "15.00"
+              },
+              {
+                "instrumentId": "US-EQ",
+                "weightBps": 1000,
+                "instrumentName": "Global Equity Index Fund",
+                "weightPct": "10.00"
+              }
+            ],
+            "warnings": [],
+            "latestValuation": {
+              "fundId": "FBAL",
+              "valuationDate": "2026-10-05",
+              "grossAssets": "8,032.10 AED",
+              "liabilities": "22.00 AED",
+              "netAssetValue": "8,010.10 AED",
+              "unitsInIssue": "76210.5",
+              "pricePerUnit": "0.10510493",
+              "residual": "0.00 AED",
+              "source": "administrator file (fmc accrued)",
+              "publishedAt": "2026-10-20T00:00:00.000Z"
+            },
+            "valuationHistory": [
+              {
+                "fundId": "FBAL",
+                "valuationDate": "2026-09-29",
+                "grossAssets": "8,001.80 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "7,979.80 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10470735",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FBAL",
+                "valuationDate": "2026-09-30",
+                "grossAssets": "8,010.20 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "7,988.20 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10481757",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FBAL",
+                "valuationDate": "2026-10-01",
+                "grossAssets": "8,018.60 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "7,996.60 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10492779",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FBAL",
+                "valuationDate": "2026-10-02",
+                "grossAssets": "8,025.40 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "8,003.40 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10501702",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "FBAL",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "8,032.10 AED",
+                "liabilities": "22.00 AED",
+                "netAssetValue": "8,010.10 AED",
+                "unitsInIssue": "76210.5",
+                "pricePerUnit": "0.10510493",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              }
+            ],
+            "performance": {
+              "fromDate": "2026-10-02",
+              "toDate": "2026-10-05",
+              "changeBps": "8",
+              "changePct": "0.08%"
+            },
+            "reconciliation": {
+              "ok": true,
+              "detail": "NAV 801010 = units 76210.5 x price + residual 0",
+              "nav": "8,010.10 AED",
+              "represented": "8,010.10 AED",
+              "residual": "0.00 AED",
+              "units": "76210.5"
+            },
+            "staleDays": 0
+          },
+          {
+            "id": "TKF-EQ",
+            "name": "Al Khaleej Shariah Equity Fund",
+            "currency": "AED",
+            "status": "active",
+            "pricingBasis": "single",
+            "dealingRule": {
+              "cutoff": "15:00",
+              "utcOffsetMinutes": 240,
+              "afterCutoff": "next-business-day"
+            },
+            "calendar": {
+              "weekend": [
+                0,
+                6
+              ],
+              "holidays": []
+            },
+            "fmcBpsAnnual": 140,
+            "benchmark": "FTSE Shariah UAE",
+            "shariahScreened": true,
+            "composition": [
+              {
+                "instrumentId": "EMAAR",
+                "weightBps": 4500,
+                "instrumentName": "Emaar Properties",
+                "weightPct": "45.00"
+              },
+              {
+                "instrumentId": "SUKUK-AE",
+                "weightBps": 3500,
+                "instrumentName": "UAE Federal Sukuk 2030",
+                "weightPct": "35.00"
+              },
+              {
+                "instrumentId": "GLD-ETF",
+                "weightBps": 2000,
+                "instrumentName": "Gold ETF (physical)",
+                "weightPct": "20.00"
+              }
+            ],
+            "warnings": [],
+            "latestValuation": {
+              "fundId": "TKF-EQ",
+              "valuationDate": "2026-10-05",
+              "grossAssets": "4,451.10 AED",
+              "liabilities": "14.00 AED",
+              "netAssetValue": "4,437.10 AED",
+              "unitsInIssue": "42150.25",
+              "pricePerUnit": "0.10526865",
+              "residual": "0.00 AED",
+              "source": "administrator file (fmc accrued)",
+              "publishedAt": "2026-10-20T00:00:00.000Z"
+            },
+            "valuationHistory": [
+              {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-09-29",
+                "grossAssets": "4,421.00 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,407.00 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.10455454",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-09-30",
+                "grossAssets": "4,429.80 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,415.80 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.10476331",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-10-01",
+                "grossAssets": "4,439.10 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,425.10 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.10498395",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-10-02",
+                "grossAssets": "4,446.20 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,432.20 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.1051524",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              },
+              {
+                "fundId": "TKF-EQ",
+                "valuationDate": "2026-10-05",
+                "grossAssets": "4,451.10 AED",
+                "liabilities": "14.00 AED",
+                "netAssetValue": "4,437.10 AED",
+                "unitsInIssue": "42150.25",
+                "pricePerUnit": "0.10526865",
+                "residual": "0.00 AED",
+                "source": "administrator file (fmc accrued)",
+                "publishedAt": "2026-10-20T00:00:00.000Z"
+              }
+            ],
+            "performance": {
+              "fromDate": "2026-10-02",
+              "toDate": "2026-10-05",
+              "changeBps": "11",
+              "changePct": "0.11%"
+            },
+            "reconciliation": {
+              "ok": true,
+              "detail": "NAV 443710 = units 42150.25 x price + residual 0",
+              "nav": "4,437.10 AED",
+              "represented": "4,437.10 AED",
+              "residual": "0.00 AED",
+              "units": "42150.25"
+            },
+            "staleDays": 0
+          }
+        ],
+        "instruments": [
+          {
+            "id": "EMAAR",
+            "name": "Emaar Properties",
+            "assetClass": "equity",
+            "isin": "AEE000301011",
+            "shariahScreened": true,
+            "latestPrice": {
+              "instrumentId": "EMAAR",
+              "asOf": "2026-10-05",
+              "price": 8.61,
+              "currency": "AED"
+            }
+          },
+          {
+            "id": "FAB",
+            "name": "First Abu Dhabi Bank",
+            "assetClass": "equity",
+            "isin": "AEE000801020",
+            "shariahScreened": false,
+            "latestPrice": {
+              "instrumentId": "FAB",
+              "asOf": "2026-10-05",
+              "price": 13.44,
+              "currency": "AED"
+            }
+          },
+          {
+            "id": "SUKUK-AE",
+            "name": "UAE Federal Sukuk 2030",
+            "assetClass": "sukuk",
+            "shariahScreened": true,
+            "latestPrice": {
+              "instrumentId": "SUKUK-AE",
+              "asOf": "2026-10-05",
+              "price": 103.43,
+              "currency": "AED"
+            }
+          },
+          {
+            "id": "GLD-ETF",
+            "name": "Gold ETF (physical)",
+            "assetClass": "commodity",
+            "shariahScreened": true,
+            "latestPrice": {
+              "instrumentId": "GLD-ETF",
+              "asOf": "2026-10-05",
+              "price": 94.43,
+              "currency": "AED"
+            }
+          },
+          {
+            "id": "US-EQ",
+            "name": "Global Equity Index Fund",
+            "assetClass": "equity",
+            "isin": "IE00B4L5Y983",
+            "shariahScreened": false,
+            "latestPrice": {
+              "instrumentId": "US-EQ",
+              "asOf": "2026-10-05",
+              "price": 80.64,
+              "currency": "AED"
+            }
+          }
+        ],
+        "marketPrices": [
+          {
+            "instrumentId": "EMAAR",
+            "asOf": "2026-09-29",
+            "price": 8.23,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "EMAAR",
+            "asOf": "2026-09-30",
+            "price": 8.33,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "EMAAR",
+            "asOf": "2026-10-01",
+            "price": 8.42,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "EMAAR",
+            "asOf": "2026-10-02",
+            "price": 8.51,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "EMAAR",
+            "asOf": "2026-10-05",
+            "price": 8.61,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "FAB",
+            "asOf": "2026-09-29",
+            "price": 12.86,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "FAB",
+            "asOf": "2026-09-30",
+            "price": 13.01,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "FAB",
+            "asOf": "2026-10-01",
+            "price": 13.15,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "FAB",
+            "asOf": "2026-10-02",
+            "price": 13.29,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "FAB",
+            "asOf": "2026-10-05",
+            "price": 13.44,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "GLD-ETF",
+            "asOf": "2026-09-29",
+            "price": 90.37,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "GLD-ETF",
+            "asOf": "2026-09-30",
+            "price": 91.38,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "GLD-ETF",
+            "asOf": "2026-10-01",
+            "price": 92.4,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "GLD-ETF",
+            "asOf": "2026-10-02",
+            "price": 93.42,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "GLD-ETF",
+            "asOf": "2026-10-05",
+            "price": 94.43,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "SUKUK-AE",
+            "asOf": "2026-09-29",
+            "price": 98.97,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "SUKUK-AE",
+            "asOf": "2026-09-30",
+            "price": 100.09,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "SUKUK-AE",
+            "asOf": "2026-10-01",
+            "price": 101.2,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "SUKUK-AE",
+            "asOf": "2026-10-02",
+            "price": 102.31,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "SUKUK-AE",
+            "asOf": "2026-10-05",
+            "price": 103.43,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "US-EQ",
+            "asOf": "2026-09-29",
+            "price": 77.16,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "US-EQ",
+            "asOf": "2026-09-30",
+            "price": 78.03,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "US-EQ",
+            "asOf": "2026-10-01",
+            "price": 78.9,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "US-EQ",
+            "asOf": "2026-10-02",
+            "price": 79.77,
+            "currency": "AED"
+          },
+          {
+            "instrumentId": "US-EQ",
+            "asOf": "2026-10-05",
+            "price": 80.64,
+            "currency": "AED"
+          }
+        ],
+        "pendingInstructions": [],
+        "audit": [],
+        "limitations": "In-memory Fund Management registry over the demo NAV engine. Valuation publication does not allocate customer instructions; NAV-cycle execution remains a separate controlled operation. This is not durable database or cross-process atomicity."
+      }
     }
   },
   "requestBodies": {

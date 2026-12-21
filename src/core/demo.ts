@@ -52,6 +52,7 @@ import { ReconciliationFoundationWorkspace } from './reconciliation/workspace.js
 import { DistributionConfigurationRegistry } from './distribution-configuration.js';
 import { RoundUpRegistry } from './roundup.js';
 import { executeUnitLinkedInvestmentPayment, listUnitLinkedStatements } from './unitlinked-statement.js';
+import { FundManagementRegistry } from './fund-management.js';
 
 export interface World {
   readonly tenant: { id: string; name: string };
@@ -59,6 +60,8 @@ export interface World {
   readonly ledger: Ledger;
   readonly nav: NavEngine;
   readonly unitLinked: UnitLinkedEngine;
+  /** Operator controls and reports over the same NavEngine; never a second valuation ledger. */
+  readonly fundManagement: FundManagementRegistry;
   readonly billing: BillingEngine;
   readonly takaful: TakafulEngine;
   readonly claims: ClaimsEngine;
@@ -250,6 +253,7 @@ export function buildWorld(): World {
   });
 
   const unitLinked = new UnitLinkedEngine(nav, ledger, convChart, DEFAULT_CHARGES);
+  const fundManagement = new FundManagementRegistry(nav, unitLinked);
   // Synthetic demo configuration only: the direct-portal rule starts at the engine's existing
   // top-up rate, so seeding does not introduce a new commercial or actuarial assumption.
   unitLinked.configureAdHocCharge({
@@ -809,7 +813,7 @@ export function buildWorld(): World {
       { id: conventionalEntity, name: 'Al Khaleej Insurance (conventional)', type: 'conventional' as const, currency, regulator: 'CBUAE' },
       { id: takafulEntity, name: 'Al Khaleej Takaful Window', type: 'takaful' as const, currency, regulator: 'CBUAE / Shariah Committee' },
     ],
-    ledger, nav, unitLinked, billing, takaful, claims, takafulClaims, underwriting, reinsurance, retakaful,
+    ledger, nav, unitLinked, fundManagement, billing, takaful, claims, takafulClaims, underwriting, reinsurance, retakaful,
     extracts, takafulExtracts, rules, wording, submissions, takafulSubmissions,
     group, groupRates, parties, labels, ingest, ai,
     decider: new DecisionTheatre(nav, unitLinked, DEFAULT_CHARGES),
@@ -855,7 +859,7 @@ export function buildWorld(): World {
   // The guide is a desk, not a screen: it holds the switch and its audit trail, and reads the world
   // when it composes notes, so the figures inside a note are the engine's and never a typed string.
   const guide = new GuideDesk({ at: `${withErp.asOf}T12:00:00Z`, by: 'console-default' });
-  return { ...withErp, journey, partnerPortal: new PartnerPortal(), guide, fundsAccounting, superFunds, warehouse, themes, batch, whatsNew, emailConfig, rbac, reconciliation, distributionConfig, roundUp };
+  return { ...withErp, journey, partnerPortal: new PartnerPortal(), guide, fundManagement, fundsAccounting, superFunds, warehouse, themes, batch, whatsNew, emailConfig, rbac, reconciliation, distributionConfig, roundUp };
 }
 
 /**
@@ -1394,7 +1398,8 @@ export function submissionSnapshot(w: World, at: string = w.asOf) {
   };
 }
 
-export function worldSnapshot(w: World) {
+export function worldSnapshot(w: World, options: { includeFundManagement?: boolean } = {}) {
+  const includeFundManagement = options.includeFundManagement ?? true;
   const latest = w.nav.listFunds().reduce((max, f) => {
     const d = w.nav.latestValuation(f.id)?.valuationDate ?? DAYS[DAYS.length - 1]!;
     return d > max ? d : max;
@@ -1569,6 +1574,7 @@ export function worldSnapshot(w: World) {
     erp: w.erp.snapshot(w),
     journey: w.journey.snapshot(w),
     guide: w.guide.snapshot(w),
+    fundManagement: includeFundManagement ? w.fundManagement.snapshot(latest) : null,
     fundsAccounting: w.fundsAccounting.snapshot(),
     superFunds: w.superFunds.snapshot(),
     warehouse: w.warehouse.snapshot(w),
