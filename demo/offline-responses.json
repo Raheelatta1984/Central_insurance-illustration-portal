@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-21T21:06:34.898Z",
+  "capturedAt": "2026-12-21T21:13:35.149Z",
   "base": "http://127.0.0.1:8787",
   "note": "Recorded from the live engine by tools/offline-record.mjs. The offline console replays these responses so the product can be demonstrated without a server. Refreshed with the guided customer journey (GET /api/journey and the whole POST /api/journey/submit sequence) on 2026-10-18T17:38:11.943Z.",
   "responses": {
@@ -32513,7 +32513,7 @@
                 "facts": [
                   "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                   "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                  "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+                  "23 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
                 ],
                 "tone": "info",
                 "curated": true
@@ -34709,7 +34709,7 @@
             "whats-new": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
               "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-              "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+              "23 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
             ],
             "warehouse": [
               "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
@@ -38217,6 +38217,21 @@
         },
         "whatsNew": {
           "entries": [
+            {
+              "id": "WN-PR-55",
+              "at": "2026-12-21",
+              "title": "Add governed Fund Management operations",
+              "category": "improvement",
+              "source": "PR #55 · merged 2026-12-21 · auto-filed",
+              "why": "This improves day-to-day operation: add governed fund management operations.",
+              "what": "Add role-gated fund registration, descriptive/lifecycle updates, instrument prices, NAV revisions, look-through, dashboards, audit history, and fingerprinted CSV/JSON reports. Integrate the registry with the NAV engine, dispatcher, console, RBAC, authentication, idempotency, guide/tour, What’s New, and deterministic offline replay. Preserve deferred-allocation behavior and the explicitly in-memory demo transaction boundary; economic terms remain immutable after valuation history exists.",
+              "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+              "area": "Fund Management",
+              "risk": "low",
+              "stage": "shipped",
+              "pr": 55,
+              "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/55"
+            },
             {
               "id": "WN-PR-54",
               "at": "2026-12-21",
@@ -66675,6 +66690,21 @@
       "body": {
         "entries": [
           {
+            "id": "WN-PR-55",
+            "at": "2026-12-21",
+            "title": "Add governed Fund Management operations",
+            "category": "improvement",
+            "source": "PR #55 · merged 2026-12-21 · auto-filed",
+            "why": "This improves day-to-day operation: add governed fund management operations.",
+            "what": "Add role-gated fund registration, descriptive/lifecycle updates, instrument prices, NAV revisions, look-through, dashboards, audit history, and fingerprinted CSV/JSON reports. Integrate the registry with the NAV engine, dispatcher, console, RBAC, authentication, idempotency, guide/tour, What’s New, and deterministic offline replay. Preserve deferred-allocation behavior and the explicitly in-memory demo transaction boundary; economic terms remain immutable after valuation history exists.",
+            "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+            "area": "Fund Management",
+            "risk": "low",
+            "stage": "shipped",
+            "pr": 55,
+            "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/55"
+          },
+          {
             "id": "WN-PR-54",
             "at": "2026-12-21",
             "title": "Harden unit-linked investment servicing",
@@ -69729,7 +69759,7 @@
               "facts": [
                 "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
                 "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-                "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+                "23 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
               ],
               "tone": "info",
               "curated": true
@@ -71925,7 +71955,7 @@
           "whats-new": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",
             "Calendar: United Arab Emirates (Dubai), Asia/Dubai UTC+04:00, dates printed as DD/MM/YYYY and times as a 24-hour clock.",
-            "22 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
+            "23 filed entries, latest dated 2026-12-21. Each says why, what changed and what you need to do."
           ],
           "warehouse": [
             "Tenant Al Khaleej Insurance Group · filing entities ALK-CONV and ALK-TKF, plus ALK-MY consolidated in the group · local currency AED.",

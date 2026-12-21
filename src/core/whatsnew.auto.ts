@@ -8,6 +8,21 @@ import type { WhatsNewEntry } from './whatsnew.js';
 
 export const AUTO_WHATS_NEW_ENTRIES: ReadonlyArray<WhatsNewEntry> = [
   {
+    "id": "WN-PR-55",
+    "at": "2026-12-21",
+    "title": "Add governed Fund Management operations",
+    "category": "improvement",
+    "source": "PR #55 · merged 2026-12-21 · auto-filed",
+    "why": "This improves day-to-day operation: add governed fund management operations.",
+    "what": "Add role-gated fund registration, descriptive/lifecycle updates, instrument prices, NAV revisions, look-through, dashboards, audit history, and fingerprinted CSV/JSON reports. Integrate the registry with the NAV engine, dispatcher, console, RBAC, authentication, idempotency, guide/tour, What’s New, and deterministic offline replay. Preserve deferred-allocation behavior and the explicitly in-memory demo transaction boundary; economic terms remain immutable after valuation history exists.",
+    "whatYouNeedToDo": "No action required. Open the named area if you want to see the change in place.",
+    "area": "Fund Management",
+    "risk": "low",
+    "stage": "shipped",
+    "pr": 55,
+    "url": "https://github.com/Raheelatta1984/Central_insurance-illustration-portal/pull/55"
+  },
+  {
     "id": "WN-PR-54",
     "at": "2026-12-21",
     "title": "Harden unit-linked investment servicing",
@@ -114,4 +129,4 @@ export const AUTO_WHATS_NEW_ENTRIES: ReadonlyArray<WhatsNewEntry> = [
   }
 ];
 
-export const WHATS_NEW_FEED_WATERMARK = "2026-12-21T14:31:55Z";
+export const WHATS_NEW_FEED_WATERMARK = "2026-12-21T21:12:44Z";
